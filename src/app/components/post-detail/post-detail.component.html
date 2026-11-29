@@ -38,7 +38,8 @@
           [disabled]="loading()"
           (click)="toggleFavorite($event)"
           [attr.aria-label]="
-            isFavorited() ? 'Remove from favorites' : 'Add to favorites'
+            (isFavorited() ? 'a11y.removeFavorite' : 'a11y.addFavorite')
+              | translate
           "
         >
           @if (isFavorited()) {

@@ -20,7 +20,7 @@
             currentUser.image ||
             'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png'
           "
-          [alt]="currentUser.name + '\'s avatar'"
+          [alt]="'a11y.avatar' | translate: { name: currentUser.name }"
           class="w-full h-full object-cover"
         />
       }

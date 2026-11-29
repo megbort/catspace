@@ -322,6 +322,7 @@ export class CreatePostComponent {
                 (error instanceof Error && error.message) ||
                 this.translate.instant('form.error.uploadFailed');
               this.notificationService.error(errorMessage);
+              this.isPosting.set(false);
               this.loader.hide();
               return of(null);
             }),

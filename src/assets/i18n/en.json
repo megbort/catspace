@@ -200,7 +200,14 @@
     "followingFeed": "Posts from people you follow",
     "userPosts": "{{name}}'s posts",
     "avatar": "{{name}}'s avatar",
-    "featuredProfiles": "Featured cat profiles"
+    "featuredProfiles": "Featured cat profiles",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "catspaceLogo": "Catspace logo",
+    "mainNavigation": "Main",
+    "avatarPreview": "Profile picture preview",
+    "heroImage": "A drawing of many cats",
+    "aboutImage": "Two orange cats"
   },
   "pageTitle": {
     "home": "Home",

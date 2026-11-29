@@ -200,7 +200,14 @@
     "followingFeed": "Posts des profils que tu suis",
     "userPosts": "Posts de {{name}}",
     "avatar": "Avatar de {{name}}",
-    "featuredProfiles": "Profils de chats en vedette"
+    "featuredProfiles": "Profils de chats en vedette",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "catspaceLogo": "Logo de Catspace",
+    "mainNavigation": "Principale",
+    "avatarPreview": "Aperçu de la photo de profil",
+    "heroImage": "Un dessin plein de chats",
+    "aboutImage": "Deux chats roux"
   },
   "pageTitle": {
     "home": "Accueil",

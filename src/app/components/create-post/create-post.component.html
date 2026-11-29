@@ -41,7 +41,7 @@
             type="button"
             [disabled]="!canZoomOut()"
             (click)="zoomOut()"
-            aria-label="Zoom out"
+            [attr.aria-label]="'a11y.zoomOut' | translate"
           >
             <span class="material-symbols-outlined icon-20">remove</span>
           </button>
@@ -50,7 +50,7 @@
             type="button"
             [disabled]="!canZoomIn()"
             (click)="zoomIn()"
-            aria-label="Zoom in"
+            [attr.aria-label]="'a11y.zoomIn' | translate"
           >
             <span class="material-symbols-outlined icon-20">add</span>
           </button>

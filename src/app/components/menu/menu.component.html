@@ -1,4 +1,4 @@
-<nav aria-label="main">
+<nav [attr.aria-label]="'a11y.mainNavigation' | translate">
   <app-banner [content]="'common.demo' | translate"></app-banner>
   <div
     class="bg-catspace-beige flex items-center justify-between h-28 px-4 md:px-8 md:grid md:grid-cols-[1fr_auto_1fr]"
@@ -9,7 +9,7 @@
         unpic
         appPriorityImage
         src="https://res.cloudinary.com/dm1yyjg7i/image/upload/v1730658024/catspace/catspace-logo-lg_jxurk2.png"
-        alt="catspace logo"
+        [alt]="'a11y.catspaceLogo' | translate"
         width="200"
         height="59"
         class="w-[175px] md:w-[200px]"
@@ -95,7 +95,7 @@
               currentUser()?.image ||
               'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png'
             "
-            [alt]="(currentUser()?.name || 'User') + '\'s avatar'"
+            [alt]="'a11y.avatar' | translate: { name: currentUser()?.name }"
             class="w-full h-full object-cover transition-opacity duration-200 hover:opacity-70"
           />
         </button>
