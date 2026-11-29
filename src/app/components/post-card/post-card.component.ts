@@ -7,7 +7,7 @@ import { FavoriteToggleComponent } from '../favorite-toggle/favorite-toggle.comp
 @Component({
   selector: 'app-post-card',
   imports: [TranslatePipe, UnpicImageDirective, FavoriteToggleComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './post-card.component.html',
 })
 export class PostCardComponent {

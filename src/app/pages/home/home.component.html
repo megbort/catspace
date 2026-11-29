@@ -59,7 +59,7 @@
       role="list"
       [attr.aria-label]="'a11y.featuredProfiles' | translate"
     >
-      @for (profile of featured; track profile.id) {
+      @for (profile of featured(); track profile.id) {
         <app-profile-card
           [profile]="profile"
           role="listitem"

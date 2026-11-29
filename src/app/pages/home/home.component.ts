@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileCardComponent } from '../../components/profile-card/profile-card.component';
@@ -19,11 +19,11 @@ import { PriorityImageDirective } from '../../shared';
     RouterModule,
   ],
   templateUrl: './home.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit {
-  featured: User[] = [];
+  featured = signal<User[]>([]);
   isLoggedIn = computed(() => this.authService.currentUserSignal());
 
   private readonly authService = inject(AuthService);
@@ -40,7 +40,7 @@ export class HomeComponent implements OnInit {
       .getUsers()
       .pipe(map((users: User[]) => users.slice(0, 4)))
       .subscribe((data: User[]) => {
-        this.featured = data;
+        this.featured.set(data);
       });
   }
 

@@ -11,7 +11,7 @@ import { environment } from '../../../environments/environment';
   selector: 'app-footer',
   imports: [TranslatePipe, MatDialogModule, RouterModule, UnpicImageDirective],
   templateUrl: './footer.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './footer.component.scss',
 })
 export class FooterComponent {

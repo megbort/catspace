@@ -41,7 +41,7 @@ import { of } from 'rxjs';
     RouterModule,
     PostCardComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './following.component.html',
 })
 export class FollowingComponent implements OnInit {

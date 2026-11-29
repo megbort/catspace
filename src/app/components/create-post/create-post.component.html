@@ -1,6 +1,6 @@
 <app-custom-dialog [heading]="'createPost.title' | translate">
   <form [formGroup]="form">
-    @if (form.get("image")?.value) {
+    @if (previewUrl(); as previewUrl) {
       <div
         #imageContainer
         class="relative overflow-hidden rounded w-full cursor-grab active:cursor-grabbing select-none bg-catspace-grey min-h-[300px]"
@@ -12,7 +12,7 @@
       >
         <img
           #imageElement
-          [src]="form.get('image')?.value"
+          [src]="previewUrl"
           class="absolute left-1/2 top-1/2 pointer-events-none user-select-none max-w-none"
           [style.width.px]="baseW()"
           [style.height.px]="baseH()"

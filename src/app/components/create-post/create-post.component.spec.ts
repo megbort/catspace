@@ -59,7 +59,7 @@ describe('CreatePostComponent', () => {
 
   const selectFile = async (component: CreatePostComponent, file: File) => {
     component.onFileSelected({ target: { files: [file] } } as unknown as Event);
-    await vi.waitFor(() => expect(component.previewUrl).not.toBeNull());
+    await vi.waitFor(() => expect(component.previewUrl()).not.toBeNull());
   };
 
   describe('file selection', () => {
@@ -69,7 +69,7 @@ describe('CreatePostComponent', () => {
       component.onFileSelected({ target: { files: [imageFile('image/gif')] } } as unknown as Event);
 
       expect(notificationService.error).toHaveBeenCalledWith('form.error.invalidFileType');
-      expect(component.selectedFile).toBeNull();
+      expect(component.selectedFile()).toBeNull();
     });
 
     it('rejects files over 5MB', () => {
@@ -80,7 +80,7 @@ describe('CreatePostComponent', () => {
       } as unknown as Event);
 
       expect(notificationService.error).toHaveBeenCalledWith('form.error.fileTooLarge');
-      expect(component.selectedFile).toBeNull();
+      expect(component.selectedFile()).toBeNull();
     });
 
     it('previews a valid image and shows the zoom controls', async () => {
@@ -104,8 +104,8 @@ describe('CreatePostComponent', () => {
 
       component.removeImage();
 
-      expect(component.selectedFile).toBeNull();
-      expect(component.previewUrl).toBeNull();
+      expect(component.selectedFile()).toBeNull();
+      expect(component.previewUrl()).toBeNull();
       expect(component.form.value.image).toBe('');
     });
   });

@@ -10,6 +10,7 @@
             >
               <img
                 [src]="
+                  previewUrl() ||
                   form.get('avatar')?.value ||
                   'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png'
                 "

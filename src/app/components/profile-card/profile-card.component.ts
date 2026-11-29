@@ -40,7 +40,7 @@ export interface FollowEvent {
     MatButtonToggleModule,
     UnpicImageDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-card.component.html',
 })
 export class ProfileCardComponent implements OnInit {

@@ -35,12 +35,12 @@ import { Router } from '@angular/router';
     ReactiveFormsModule,
     CustomDialogComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './signup.component.html',
 })
 export class SignupComponent {
   form: FormGroup;
-  step: 1 | 2 = 1;
+  step = signal<1 | 2>(1);
   isSigningUp = signal(false);
 
   private readonly dialog = inject(MatDialog);

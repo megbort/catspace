@@ -62,7 +62,7 @@ const JPEG_QUALITY = 0.92;
     '(window:mousemove)': 'onMouseMove($event)',
     '(window:mouseup)': 'onMouseUp()',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './create-post.component.html',
 })
 export class CreatePostComponent {
@@ -82,8 +82,8 @@ export class CreatePostComponent {
     viewChild<ElementRef<HTMLImageElement>>('imageElement');
 
   form: FormGroup;
-  selectedFile: File | null = null;
-  previewUrl: string | null = null;
+  selectedFile = signal<File | null>(null);
+  previewUrl = signal<string | null>(null);
 
   // Cover dimensions at zoom=1, set once on image load
   protected baseW = signal(0);
@@ -130,8 +130,8 @@ export class CreatePostComponent {
   }
 
   removeImage(): void {
-    this.selectedFile = null;
-    this.previewUrl = null;
+    this.selectedFile.set(null);
+    this.previewUrl.set(null);
     this.form.patchValue({ image: '' });
     this.baseW.set(0);
     this.baseH.set(0);
@@ -156,7 +156,7 @@ export class CreatePostComponent {
         return;
       }
 
-      this.selectedFile = file;
+      this.selectedFile.set(file);
       this.zoom.set(ZOOM_MIN);
       this.panX.set(0);
       this.panY.set(0);
@@ -165,8 +165,9 @@ export class CreatePostComponent {
 
       const reader = new FileReader();
       reader.onload = (fileReadEvent) => {
-        this.previewUrl = fileReadEvent.target?.result as string;
-        this.form.patchValue({ image: this.previewUrl });
+        const previewUrl = fileReadEvent.target?.result as string;
+        this.previewUrl.set(previewUrl);
+        this.form.patchValue({ image: previewUrl });
       };
       reader.readAsDataURL(file);
     }
@@ -300,14 +301,15 @@ export class CreatePostComponent {
         return;
       }
 
-      if (this.selectedFile) {
+      const selectedFile = this.selectedFile();
+      if (selectedFile) {
         const postId = this.postService.generatePostId(currentUser.id);
         const getFile = (): Promise<File> =>
           this.getCroppedBlob()
             .then(
               (blob) => new File([blob], 'post.jpg', { type: 'image/jpeg' }),
             )
-            .catch(() => this.selectedFile!);
+            .catch(() => selectedFile);
 
         from(getFile())
           .pipe(

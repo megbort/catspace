@@ -18,7 +18,7 @@ import { AuthService, LazyDialogService } from '../../services';
     TranslatePipe,
   ],
   templateUrl: './user-sidenav.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./user-sidenav.component.scss'],
 })
 export class UserSidenavComponent {

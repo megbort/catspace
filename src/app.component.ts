@@ -38,7 +38,7 @@ import { AuthService, LoaderService } from './app/services';
     MatSidenavModule,
     TranslatePipe,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit {

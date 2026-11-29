@@ -44,13 +44,13 @@ interface ProfileUpdates {
     ReactiveFormsModule,
     CustomDialogComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './edit-profile.component.html',
 })
 export class EditProfileComponent implements OnInit {
   form: FormGroup;
-  selectedFile: File | null = null;
-  previewUrl: string | null = null;
+  selectedFile = signal<File | null>(null);
+  previewUrl = signal<string | null>(null);
   isSaving = signal(false);
 
   private readonly dialog = inject(MatDialog);
@@ -85,8 +85,8 @@ export class EditProfileComponent implements OnInit {
   }
 
   cancel(): void {
-    this.selectedFile = null;
-    this.previewUrl = null;
+    this.selectedFile.set(null);
+    this.previewUrl.set(null);
     this.dialog.closeAll();
   }
 
@@ -111,12 +111,13 @@ export class EditProfileComponent implements OnInit {
         return;
       }
 
-      this.selectedFile = file;
+      this.selectedFile.set(file);
 
       const reader = new FileReader();
       reader.onload = (fileReadEvent) => {
-        this.previewUrl = fileReadEvent.target?.result as string;
-        this.form.patchValue({ avatar: this.previewUrl });
+        const previewUrl = fileReadEvent.target?.result as string;
+        this.previewUrl.set(previewUrl);
+        this.form.patchValue({ avatar: previewUrl });
       };
       reader.readAsDataURL(file);
     }
@@ -137,9 +138,10 @@ export class EditProfileComponent implements OnInit {
         return;
       }
 
-      if (this.selectedFile) {
+      const selectedFile = this.selectedFile();
+      if (selectedFile) {
         this.mediaService
-          .uploadUserAvatar(this.selectedFile, currentUser.id)
+          .uploadUserAvatar(selectedFile, currentUser.id)
           .pipe(
             tap((imageUrl) => {
               this.updateProfile(currentUser, imageUrl);

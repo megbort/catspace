@@ -50,7 +50,7 @@ describe('EditProfileComponent', () => {
 
   const selectFile = async (component: EditProfileComponent, file: File) => {
     component.onFileSelected({ target: { files: [file] } } as unknown as Event);
-    await vi.waitFor(() => expect(component.previewUrl).not.toBeNull());
+    await vi.waitFor(() => expect(component.previewUrl()).not.toBeNull());
   };
 
   it('prefills the form from the current user', () => {
@@ -70,7 +70,7 @@ describe('EditProfileComponent', () => {
     } as unknown as Event);
 
     expect(notificationService.error).toHaveBeenCalledWith('form.error.invalidFileType');
-    expect(component.selectedFile).toBeNull();
+    expect(component.selectedFile()).toBeNull();
   });
 
   it('saves profile changes with the existing avatar', () => {

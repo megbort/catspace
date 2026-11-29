@@ -33,7 +33,7 @@ import { catchError, finalize, of, tap } from 'rxjs';
     ReactiveFormsModule,
     CustomDialogComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.component.html',
 })
 export class LoginComponent implements OnInit {

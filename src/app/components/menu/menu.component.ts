@@ -24,7 +24,7 @@ import { BannerComponent } from '../ui/banner.component';
     BannerComponent,
   ],
   templateUrl: './menu.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './menu.component.scss',
 })
 export class MenuComponent {

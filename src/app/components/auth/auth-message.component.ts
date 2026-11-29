@@ -16,7 +16,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
     TranslatePipe,
     CustomDialogComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <app-custom-dialog>
     <div class="flex flex-col gap-4">
       <p class="subtitle-2 p-2">

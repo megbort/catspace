@@ -1,6 +1,6 @@
 <app-custom-dialog [heading]="'auth.signUp.title' | translate">
   <form [formGroup]="form">
-    @if(step === 1) {
+    @if (step() === 1) {
     <div class="flex flex-col w-full gap-1">
       <p class="subtitle-2 text-center pb-4">
         {{ "auth.signUp.step1" | translate }}
@@ -51,7 +51,7 @@
         >
         </textarea>
       </mat-form-field>
-      <button mat-stroked-button type="button" (click)="step = 2" class="my-2">
+      <button mat-stroked-button type="button" (click)="step.set(2)" class="my-2">
         {{ "button.next" | translate }}
       </button>
     </div>
@@ -95,7 +95,7 @@
         <mat-error>{{ "form.error.passwordLength" | translate }}</mat-error>
         }
       </mat-form-field>
-      <button mat-stroked-button type="button" (click)="step = 1" class="my-2">
+      <button mat-stroked-button type="button" (click)="step.set(1)" class="my-2">
         {{ "button.back" | translate }}
       </button>
       <button mat-flat-button type="button" (click)="signUp()" [disabled]="!form.valid || isSigningUp()">

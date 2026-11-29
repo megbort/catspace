@@ -5,7 +5,7 @@ import { LoaderService } from '../../services/loader.service';
 @Component({
   selector: 'app-loader',
   imports: [MatProgressSpinnerModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="fixed inset-0 flex items-center justify-center bg-black/20 z-[9999] transition-opacity duration-300"
