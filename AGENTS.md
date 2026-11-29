@@ -66,7 +66,16 @@ These conventions apply when writing or changing code. (Standalone components, s
 
 ## Angular MCP
 
-An `angular-cli` MCP server is configured for this project. **Always use it** when generating Angular artifacts — components, services, guards, pipes, directives, etc. — instead of writing files by hand or running `ng generate` via Bash. Use the MCP tools to scaffold code so schematics, file placement, and module wiring follow Angular CLI conventions automatically.
+The `angular-cli` MCP server (`ng mcp`) is configured in `.mcp.json`. It has no code-generation tool. Use it for:
+
+- `get_best_practices`: load the version-specific coding standards before writing Angular code.
+- `search_documentation`: answer Angular API and concept questions from angular.dev.
+- `list_projects`: read workspace and project info.
+- `run_target`: run `build`, `test`, `e2e` and other targets.
+- `devserver_start` / `devserver_stop` / `devserver_wait_for_build`: run and check the dev server.
+- `onpush_zoneless_migration`: get a migration plan for OnPush and zoneless.
+
+Scaffold artifacts with the Angular CLI schematics from the shell, for example (paths are relative to `src/app`) `npx ng generate component components/<name> --type=component --change-detection=OnPush` or `npx ng generate service services/<name> --type=service`. Pass `--type` to keep the `.component.ts` / `.service.ts` suffixes this codebase uses. Run migrations with `npx ng generate @angular/core:<migration> --dry-run` first.
 
 ## Environment & Secrets
 

@@ -4,9 +4,9 @@ Arguments: $ARGUMENTS (service name, e.g. "comment" or "tag")
 
 ## Steps
 
-1. Use the `angular-cli` MCP to generate the service under `src/app/services/`.
+1. Generate with the CLI schematic: `npx ng generate service services/<name> --type=service`, then switch `@Injectable` to `@Service()` if the schematic emits it (the Angular MCP server has no generate tool).
 
-2. If no MCP tool is available, create `src/app/services/<name>.service.ts` manually:
+2. If the schematic can't run, create `src/app/services/<name>.service.ts` manually:
    ```ts
    import { Service, inject, signal } from '@angular/core';
 

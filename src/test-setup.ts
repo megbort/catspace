@@ -10,7 +10,7 @@ if (!globalScope[ANGULAR_TESTBED_SETUP]) {
   globalScope[ANGULAR_TESTBED_SETUP] = true;
 
   getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
-    teardown: { destroyAfterEach: false },
+    teardown: { destroyAfterEach: true },
   });
 }
 

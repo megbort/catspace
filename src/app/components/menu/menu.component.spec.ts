@@ -43,8 +43,7 @@ describe('MenuComponent', () => {
     const openMobileMenu = () => {
       element.querySelector<HTMLButtonElement>('button[aria-label="a11y.openMenu"]')!.click();
       fixture.detectChanges();
-      const panel = [...document.querySelectorAll('.mat-mdc-menu-panel')].at(-1)!;
-      return [...panel.querySelectorAll<HTMLElement>('[mat-menu-item]')];
+      return [...document.querySelectorAll<HTMLElement>('.mat-mdc-menu-panel [mat-menu-item]')];
     };
     return { fixture, component: fixture.componentInstance, element, desktopLinks, desktopButton, openMobileMenu };
   };
