@@ -20,7 +20,6 @@
             "browser": "src/main.ts",
             "outputPath": "dist/catspace-2.0",
             "index": "src/index.html",
-            "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "baseHref": "/",
@@ -103,6 +102,7 @@
             "configDir": ".storybook",
             "browserTarget": "catspace-2.0:build",
             "compodoc": false,
+            "experimentalZoneless": true,
             "port": 6006
           }
         },
@@ -112,6 +112,7 @@
             "configDir": ".storybook",
             "browserTarget": "catspace-2.0:build",
             "compodoc": false,
+            "experimentalZoneless": true,
             "outputDir": "storybook-static"
           }
         }

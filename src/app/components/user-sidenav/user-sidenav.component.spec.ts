@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { UserSidenavComponent } from './user-sidenav.component';
 import { AuthService, LazyDialogService, User } from '../../services';
 import { USERS } from '../../services/mocks';
+
+@Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
+class PageStubComponent {}
 
 describe('UserSidenavComponent', () => {
   const user = USERS[0]!;
@@ -18,7 +21,7 @@ describe('UserSidenavComponent', () => {
     currentUserSignal.set(user);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', component: PageStubComponent }]),
         provideTranslateService(),
         { provide: AuthService, useValue: authService },
         { provide: LazyDialogService, useValue: lazyDialog },
@@ -71,12 +74,14 @@ describe('UserSidenavComponent', () => {
     expect(menuItem('menu.logout').getAttribute('type')).toBe('button');
   });
 
-  it('closes after navigating from a menu item', () => {
+  it('navigates and closes from a menu item', async () => {
     const { closed, menuItem } = render();
+    const router = TestBed.inject(Router);
 
     menuItem('menu.following').click();
 
     expect(closed).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(router.url).toBe('/following'));
   });
 
   it('logs out and closes', () => {

@@ -20,7 +20,7 @@ CI (`.github/workflows/ci.yml`) runs `ng test` then `npm run e2e` on every push/
 
 ## Architecture
 
-**Bootstrapping:** Standalone components only — no NgModules. Entry point is `main.ts` → `bootstrapApplication(AppComponent, appConfig)`. App config and providers live in `app.config.ts`.
+**Bootstrapping:** Standalone components only — no NgModules. Entry point is `main.ts` → `bootstrapApplication(AppComponent, appConfig)`. App config and providers live in `app.config.ts`. The app is zoneless (`provideZonelessChangeDetection()`, no zone.js), and Storybook runs zoneless via `experimentalZoneless` in `angular.json`.
 
 **Routing:** Defined in `app.routes.ts` with lazy-loaded pages. Two guards in `src/app/shared/guards/`: `authGuard` (blocks unauthenticated users) and `redirectIfAuthenticatedGuard` (redirects logged-in users away from home). Root redirects to `/home`; `/home` redirects to `/following` if authenticated.
 
@@ -50,7 +50,7 @@ These conventions apply when writing or changing code. (Standalone components, s
 
 **Angular:** Do NOT set `standalone: true` in `@Component`/`@Directive`/`@Pipe` decorators (it's the default). Lazy-load feature routes. Use the `@unpic/angular` `unpic` directive for images (the established pattern in this codebase — not `NgOptimizedImage`), wrapped in `@defer (on viewport)` for below-the-fold images. Do NOT use `@HostBinding`/`@HostListener` — put host bindings in the `host` object of the decorator instead. Do NOT use `BehaviorSubject` for state — use signals.
 
-**Components:** Use the `input()` and `output()` functions instead of decorators. Use `model()` instead of pairing `input()`/`output()` for two-way `[(prop)]` bindings. Use `computed()` for derived state, `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized. Change detection: every component uses `ChangeDetectionStrategy.OnPush` (Angular 22's default) and sets it explicitly. Keep template state in signals; plain fields changed in async callbacks (subscribe, promises, `FileReader`) won't re-render. Use `class`/`style` bindings instead of `ngClass`/`ngStyle`. Query the DOM with the `viewChild()` signal, not the `@ViewChild` decorator. Prefer inline templates for small components.
+**Components:** Use the `input()` and `output()` functions instead of decorators. Use `model()` instead of pairing `input()`/`output()` for two-way `[(prop)]` bindings. Use `computed()` for derived state, `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized. Change detection: every component uses `ChangeDetectionStrategy.OnPush` (Angular 22's default) and sets it explicitly. With zoneless change detection, only signals, template events, `markForCheck()` and the async pipe schedule a render. Keep template state in signals; plain fields changed in async callbacks (subscribe, promises, timers, `FileReader`) won't re-render. Use `class`/`style` bindings instead of `ngClass`/`ngStyle`. Query the DOM with the `viewChild()` signal, not the `@ViewChild` decorator. Prefer inline templates for small components.
 
 **State:** Signals for local component state, `computed()` for derived state. Keep transformations pure. Never `mutate` a signal — use `set` or `update`.
 
