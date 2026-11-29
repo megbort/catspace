@@ -1,3 +1,8 @@
 .menu-item {
-  @apply flex items-center gap-2 cursor-pointer hover:border-catspace-dark-orange hover:text-catspace-dark-orange transition-all duration-300 ease-in-out;
+  @apply flex items-center gap-2 cursor-pointer hover:text-catspace-dark-orange focus-visible:text-catspace-dark-orange transition-all duration-300 ease-in-out;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
 }

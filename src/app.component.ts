@@ -15,7 +15,7 @@ import {
   Router,
   NavigationEnd,
 } from '@angular/router';
-import { filter, skip } from 'rxjs/operators';
+import { filter, skip, take } from 'rxjs/operators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MenuComponent } from './app/components/menu/menu.component';
@@ -55,11 +55,9 @@ export class AppComponent implements OnInit {
 
     this.authService.initializeUser();
 
-    this.authService.isInitialized$.subscribe((isInitialized) => {
-      if (isInitialized) {
-        this.loaderService.hide();
-      }
-    });
+    this.authService.isInitialized$
+      .pipe(filter(Boolean), take(1))
+      .subscribe(() => this.loaderService.hide());
 
     this.router.events
       .pipe(

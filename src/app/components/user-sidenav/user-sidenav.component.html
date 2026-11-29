@@ -38,36 +38,29 @@
   </div>
   <div class="pl-20 mt-8">
     <ul class="flex flex-col gap-8">
-      <li
-        class="menu-item"
-        routerLink="/my-page"
-        (click)="sidenavClose.emit()"
-        (keypress)="sidenavClose.emit()"
-      >
-        <span class="material-symbols-outlined">person</span>
-        <p class="subtitle-2">{{ "menu.myPage" | translate }}</p>
+      <li>
+        <a class="menu-item" routerLink="/my-page" (click)="sidenavClose.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">person</span>
+          <span class="subtitle-2">{{ "menu.myPage" | translate }}</span>
+        </a>
       </li>
-      <li
-        class="menu-item"
-        routerLink="/following"
-        (click)="sidenavClose.emit()"
-        (keypress)="sidenavClose.emit()"
-      >
-        <span class="material-symbols-outlined">pets</span>
-        <p class="subtitle-2">{{ "menu.following" | translate }}</p>
+      <li>
+        <a class="menu-item" routerLink="/following" (click)="sidenavClose.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+          <span class="subtitle-2">{{ "menu.following" | translate }}</span>
+        </a>
       </li>
-      <li
-        class="menu-item"
-        routerLink="/favorites"
-        (click)="sidenavClose.emit()"
-        (keypress)="sidenavClose.emit()"
-      >
-        <span class="material-symbols-outlined">favorite</span>
-        <p class="subtitle-2">{{ "menu.favorites" | translate }}</p>
+      <li>
+        <a class="menu-item" routerLink="/favorites" (click)="sidenavClose.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+          <span class="subtitle-2">{{ "menu.favorites" | translate }}</span>
+        </a>
       </li>
-      <li class="menu-item" (click)="logout()" (keypress)="logout()">
-        <span class="material-symbols-outlined">logout</span>
-        <p class="subtitle-2">{{ "menu.logout" | translate }}</p>
+      <li>
+        <button type="button" class="menu-item" (click)="logout()">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          <span class="subtitle-2">{{ "menu.logout" | translate }}</span>
+        </button>
       </li>
     </ul>
   </div>
