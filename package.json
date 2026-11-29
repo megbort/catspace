@@ -9,6 +9,7 @@
     "test": "ng test",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
+    "test:rules": "npx -y firebase-tools@15.37.0 emulators:exec --only firestore --project demo-catspace \"vitest run --config vitest.rules.config.mts\"",
     "storybook": "ng run catspace-2.0:storybook",
     "build-storybook": "ng run catspace-2.0:build-storybook"
   },
@@ -39,6 +40,7 @@
     "@angular/build": "22.2.2",
     "@angular/cli": "22.2.2",
     "@angular/compiler-cli": "22.2.2",
+    "@firebase/rules-unit-testing": "5.0.2",
     "@playwright/test": "^1.61.1",
     "@storybook/addon-docs": "10.6.1",
     "@storybook/addon-links": "10.6.1",

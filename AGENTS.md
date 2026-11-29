@@ -13,10 +13,11 @@ npm start            # Dev server at http://localhost:4200
 ng build             # Production build → dist/catspace-2.0
 ng test              # Unit tests (Vitest + jsdom)
 npm run e2e          # End-to-end tests (Playwright, ./e2e)
+npm run test:rules   # Firestore rules tests (emulator, ./tests/rules; needs Java 21+)
 npm run storybook    # Component explorer at http://localhost:6006
 ```
 
-CI (`.github/workflows/ci.yml`) runs `ng test` then `npm run e2e` on every push/PR to `master`, in that order, in one job. The e2e run boots a real dev server and hits live Firebase — CI reconstructs `src/environments/firebase-key.ts` from the `FIREBASE_API_KEY` secret first.
+CI (`.github/workflows/test.yml`) runs `ng test`, `npm run test:rules` then the Playwright e2e tests on every push/PR to `master`, in that order, in one job. `deploy.yml` builds and deploys the app on pushes to `master`; it does not deploy Firestore rules. The e2e run boots a real dev server and hits live Firebase — CI reconstructs `src/environments/firebase-key.ts` from the `FIREBASE_API_KEY` secret first.
 
 ## Architecture
 
@@ -83,7 +84,7 @@ The `firebase` MCP server (`firebase-tools mcp --only firestore,auth`) is config
 
 Use it to read, not change: `firebase_get_security_rules` and `firebase_validate_security_rules` for Firestore rules, `firestore_get_document` / `firestore_list_documents` / `firestore_query_collection` / `firestore_list_collections` to check real data against the models, `firestore_list_indexes` for query indexes, and `auth_get_users` to check an account. Every tool that creates, updates, deletes or deploys is denied in `.claude/settings.json`. Change live data and rules by hand, never from an agent.
 
-`firestore.rules` (wired up in `firebase.json`) is the source of truth for Firestore security rules: reads are public, and each write is limited to the signed-in user who owns that path. Edit the file, then deploy it yourself with `npx firebase-tools deploy --only firestore:rules`; don't edit rules in the console, or the file and the live rules drift apart. When adding a new Firestore path or field, add a matching rule, or the write will be denied.
+`firestore.rules` (wired up in `firebase.json`) is the source of truth for Firestore security rules: reads are public, and each write is limited to the signed-in user who owns that path. Edit the file, then deploy it yourself with `npx firebase-tools deploy --only firestore:rules`; don't edit rules in the console, or the file and the live rules drift apart. When adding a new Firestore path or field, add a matching rule and a test in `tests/rules/firestore.rules.spec.ts`, or the write will be denied. The rules tests run against the local emulator with a `demo-` project, so they never touch live data.
 
 ## Environment & Secrets
 
