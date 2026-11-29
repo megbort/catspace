@@ -22,9 +22,9 @@ import { TranslatePipe } from '@ngx-translate/core';
         </button>
       </div>
 
-      @if(title()){
+      @if (heading()) {
       <div class="text-center pb-1">
-        <h3>{{ title() }}</h3>
+        <h3>{{ heading() }}</h3>
       </div>
       }
 
@@ -35,7 +35,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   `,
 })
 export class CustomDialogComponent {
-  title = input<string>();
+  readonly heading = input<string>();
 
   private readonly dialogRef = inject(MatDialogRef<CustomDialogComponent>);
 

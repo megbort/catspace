@@ -14,5 +14,5 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   `,
 })
 export class BannerComponent {
-  content = input<string>('');
+  readonly content = input<string>('');
 }

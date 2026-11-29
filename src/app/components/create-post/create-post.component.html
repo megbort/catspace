@@ -1,4 +1,4 @@
-<app-custom-dialog [title]="'createPost.title' | translate">
+<app-custom-dialog [heading]="'createPost.title' | translate">
   <form [formGroup]="form">
     @if (form.get("image")?.value) {
       <div

@@ -25,7 +25,7 @@ export class PostCardComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
 
-  post = input<Post>({
+  readonly post = input<Post>({
     id: '',
     title: '',
     image: '',
@@ -35,7 +35,7 @@ export class PostCardComponent implements OnInit {
     userId: '',
   });
 
-  open = output<void>();
+  readonly open = output<void>();
 
   isFavorited = signal(false);
   favoriteCount = signal(0);

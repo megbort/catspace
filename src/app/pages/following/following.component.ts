@@ -1,12 +1,13 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   OnInit,
-  OnDestroy,
   signal,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -27,9 +28,8 @@ import {
   finalize,
   catchError,
   tap,
-  takeUntil,
 } from 'rxjs/operators';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'app-following',
@@ -44,14 +44,14 @@ import { of, Subject } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './following.component.html',
 })
-export class FollowingComponent implements OnInit, OnDestroy {
+export class FollowingComponent implements OnInit {
   private readonly globalStore = inject(GlobalStore);
   private readonly loader = inject(LoaderService);
   private readonly followService = inject(FollowService);
   private readonly postService = inject(PostService);
   private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
-  private readonly destroy$ = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
 
   initialized = signal(false);
   followingPosts = signal<Post[]>([]);
@@ -60,7 +60,7 @@ export class FollowingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.authService.currentUser$
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((user) => {
         if (user && this.authService.isInitialized()) {
           this.initialized.set(false);
@@ -70,11 +70,6 @@ export class FollowingComponent implements OnInit, OnDestroy {
           this.initialized.set(false);
         }
       });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   viewPost(post: Post): void {
@@ -100,7 +95,6 @@ export class FollowingComponent implements OnInit, OnDestroy {
     this.followService
       .getFollowing(currentUser.id)
       .pipe(
-        takeUntil(this.destroy$),
         switchMap((following) => {
           const followedUserIds = following.map((f) => f.userId);
 
@@ -122,6 +116,7 @@ export class FollowingComponent implements OnInit, OnDestroy {
           this.loader.hide();
           this.initialized.set(true);
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }

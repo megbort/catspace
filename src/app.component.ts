@@ -4,8 +4,8 @@ import {
   ElementRef,
   inject,
   OnInit,
-  ViewChild,
   ChangeDetectionStrategy,
+  DOCUMENT,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,7 +22,7 @@ import { MenuComponent } from './app/components/menu/menu.component';
 import { FooterComponent } from './app/components/footer/footer.component';
 import { UserSidenavComponent } from './app/components/user-sidenav/user-sidenav.component';
 import { LoaderComponent } from './app/components/ui/loader.component';
-import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { AuthService, LoaderService } from './app/services';
 
 @Component({
@@ -42,8 +42,7 @@ import { AuthService, LoaderService } from './app/services';
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit {
-  @ViewChild('profileDrawer') profileDrawer!: MatSidenav;
-
+  private readonly document = inject(DOCUMENT);
   private readonly main = viewChild<ElementRef<HTMLElement>>('main');
   private readonly destroyRef = inject(DestroyRef);
 
@@ -77,6 +76,6 @@ export class AppComponent implements OnInit {
   }
 
   onSidenavToggle(isOpened: boolean): void {
-    document.body.style.overflow = isOpened ? 'hidden' : '';
+    this.document.body.style.overflow = isOpened ? 'hidden' : '';
   }
 }

@@ -5,7 +5,8 @@ import {
   inject,
   signal,
   viewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  DOCUMENT,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -66,6 +67,7 @@ const JPEG_QUALITY = 0.92;
 })
 export class CreatePostComponent {
   private readonly dialog = inject(MatDialog);
+  private readonly document = inject(DOCUMENT);
   private readonly loader = inject(LoaderService);
   private readonly notificationService = inject(NotificationService);
   private readonly formBuilder = inject(FormBuilder);
@@ -264,7 +266,7 @@ export class CreatePostComponent {
     const srcW = cW / renderScale;
     const srcH = cH / renderScale;
 
-    const canvas = document.createElement('canvas');
+    const canvas = this.document.createElement('canvas');
     canvas.width = CANVAS_WIDTH;
     canvas.height = CANVAS_HEIGHT;
     const ctx = canvas.getContext('2d');

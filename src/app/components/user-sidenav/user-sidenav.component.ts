@@ -22,7 +22,7 @@ import { AuthService, LazyDialogService } from '../../services';
   styleUrls: ['./user-sidenav.component.scss'],
 })
 export class UserSidenavComponent {
-  sidenavClose = output<void>();
+  readonly sidenavClose = output<void>();
   user = computed(() => this.authService.currentUserSignal());
 
   private readonly authService = inject(AuthService);

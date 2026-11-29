@@ -111,7 +111,7 @@ export class PostService {
       map((postsArrays) => {
         const allPosts = postsArrays
           .flat()
-          .filter((post): post is Post => post?.id != null);
+          .filter((post): post is Post => post?.id !== undefined && post.id !== null);
 
         return this.sortPostsByNewestFirst(allPosts);
       }),

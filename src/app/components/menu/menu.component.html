@@ -90,10 +90,10 @@
         >
           <img
             [src]="
-              currentUser?.image ||
+              currentUser()?.image ||
               'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png'
             "
-            [alt]="(currentUser?.name || 'User') + '\'s avatar'"
+            [alt]="(currentUser()?.name || 'User') + '\'s avatar'"
             class="w-full h-full object-cover transition-opacity duration-200 hover:opacity-70"
           />
         </button>

@@ -51,7 +51,7 @@ export class PostDetailComponent implements OnInit {
     { optional: true },
   );
 
-  post = input<Post>({
+  readonly post = input<Post>({
     id: '',
     title: '',
     image: '',

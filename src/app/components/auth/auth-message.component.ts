@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -38,10 +38,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
   </app-custom-dialog>`,
 })
 export class AuthMessageComponent {
-  constructor(
-    private readonly dialog: MatDialog,
-    private readonly dialogRef: MatDialogRef<AuthMessageComponent>
-  ) {}
+  private readonly dialog = inject(MatDialog);
+  private readonly dialogRef = inject(MatDialogRef<AuthMessageComponent>);
 
   openDialog(dialog: DialogType): void {
     this.dialogRef.close();
