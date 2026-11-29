@@ -22,7 +22,6 @@ export class UserService {
       name: string;
       handle: string;
       description: string;
-      email: string;
     },
   ): Promise<void> {
     const userRef = doc(this.firestore, `users/${uid}`);
@@ -96,7 +95,7 @@ export class UserService {
   private toUser(id: string, data: DocumentData): User {
     return {
       id,
-      email: data['email'] || '',
+      email: '',
       image: data['image'] || '',
       handle: data['handle'] || '',
       name: data['name'] || '',

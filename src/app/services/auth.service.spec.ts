@@ -121,7 +121,7 @@ describe('AuthService', () => {
       );
       expect(mockUserService.createUserProfile).toHaveBeenCalledWith(
         'new-uid',
-        expect.objectContaining({ name: 'Kiku', handle: 'kiku', email: 'kiku@example.com' }),
+        { name: 'Kiku', handle: 'kiku', description: 'A cat' },
       );
     });
   });

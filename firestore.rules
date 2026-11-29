@@ -36,9 +36,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if true;
       allow create: if isUser(uid)
-        && hasOnlyKeys(['name', 'handle', 'description', 'email', 'createdAt'])
+        && hasOnlyKeys(['name', 'handle', 'description', 'createdAt'])
         && isValidProfile()
-        && isText(data().email, 320)
         && isText(data().createdAt, 40);
       allow update: if isUser(uid)
         && data().diff(resource.data).affectedKeys()

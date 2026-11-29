@@ -47,13 +47,13 @@ describe('UserService', () => {
       vi.mocked(setDoc).mockResolvedValue(undefined);
 
       await service.createUserProfile('uid1', {
-        name: 'Kiku', handle: 'kiku', description: 'Cat', email: 'kiku@example.com',
+        name: 'Kiku', handle: 'kiku', description: 'Cat',
       });
 
       expect(vi.mocked(setDoc)).toHaveBeenCalledOnce();
       expect(vi.mocked(setDoc)).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ name: 'Kiku', handle: 'kiku', createdAt: expect.any(String) }),
+        { name: 'Kiku', handle: 'kiku', description: 'Cat', createdAt: expect.any(String) },
       );
     });
   });
@@ -67,6 +67,13 @@ describe('UserService', () => {
       expect(user?.name).toBe('Kiku Krenbrink');
       expect(user?.handle).toBe('kikuKrenn');
       expect(user?.id).toBe('uid1');
+    });
+
+    it('does not pass on an email left in an older profile', async () => {
+      vi.mocked(getDoc).mockResolvedValue(makeDocSnapshot(true, firestoreUserData) as any);
+
+      const user = await service.getUserProfileById('uid1');
+      expect(user?.email).toBe('');
     });
 
     it('returns null when the document does not exist', async () => {

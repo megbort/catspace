@@ -13,7 +13,6 @@ const signupProfile = (uid: string) => ({
   name: `Cat ${uid}`,
   handle: uid,
   description: '',
-  email: `${uid}@example.com`,
   createdAt: now(),
 });
 
@@ -103,6 +102,12 @@ describe('user profiles', () => {
 
   it('blocks extra fields at signup', async () => {
     await assertFails(as('dave').doc('users/dave').set({ ...signupProfile('dave'), admin: true }));
+  });
+
+  it('blocks storing an email in the public profile', async () => {
+    await assertFails(
+      as('dave').doc('users/dave').set({ ...signupProfile('dave'), email: 'dave@example.com' }),
+    );
   });
 
   it('lets a user edit their own profile fields', async () => {

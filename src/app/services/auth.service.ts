@@ -96,7 +96,6 @@ export class AuthService {
           name,
           handle,
           description,
-          email,
         });
       })
       .catch((error) => {
