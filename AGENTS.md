@@ -77,6 +77,12 @@ The `angular-cli` MCP server (`ng mcp`) is configured in `.mcp.json`. It has no 
 
 Scaffold artifacts with the Angular CLI schematics from the shell, for example (paths are relative to `src/app`) `npx ng generate component components/<name> --type=component --change-detection=OnPush` or `npx ng generate service services/<name> --type=service`. Pass `--type` to keep the `.component.ts` / `.service.ts` suffixes this codebase uses. Run migrations with `npx ng generate @angular/core:<migration> --dry-run` first.
 
+## Firebase MCP
+
+The `firebase` MCP server (`firebase-tools mcp --only firestore,auth`) is configured in `.mcp.json`, and `.firebaserc` points it at `catspace-e7621`. That is the only Firebase project, so it is the live one. Run `npx firebase-tools login` once before using it.
+
+Use it to read, not change: `firebase_get_security_rules` and `firebase_validate_security_rules` for Firestore rules, `firestore_get_document` / `firestore_list_documents` / `firestore_query_collection` / `firestore_list_collections` to check real data against the models, `firestore_list_indexes` for query indexes, and `auth_get_users` to check an account. Every tool that creates, updates, deletes or deploys is denied in `.claude/settings.json`. Change live data and rules by hand in the Firebase console, never from an agent.
+
 ## Environment & Secrets
 
 Firebase config is split across `src/environments/environment.ts`, `environment.prod.ts`, and `src/environments/firebase-key.ts` (gitignored key file). Never commit actual API keys — the key file is imported separately and excluded from version control.
