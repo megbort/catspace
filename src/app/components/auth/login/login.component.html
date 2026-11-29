@@ -1,17 +1,17 @@
 <app-custom-dialog [heading]="'auth.login.title' | translate">
-  <form [formGroup]="form" class="flex flex-col gap-2">
+  <form [formRoot]="loginForm" class="flex flex-col gap-2">
     <mat-form-field appearance="outline">
       <mat-label>{{ "auth.login.form.email" | translate }}</mat-label>
       <input
         matInput
-        formControlName="email"
+        [formField]="loginForm.email"
         type="email"
+        autocomplete="email"
         placeholder="{{ 'auth.login.form.placeholder.email' | translate }}"
       />
-      @if (form.get("email")?.hasError("required")) {
+      @if (loginForm.email().getError("required")) {
         <mat-error>{{ "form.error.required" | translate }}</mat-error>
-      }
-      @if (form.get("email")?.hasError("email")) {
+      } @else if (loginForm.email().getError("email")) {
         <mat-error>{{ "form.error.emailInvalid" | translate }}</mat-error>
       }
     </mat-form-field>
@@ -19,34 +19,33 @@
       <mat-label>{{ "auth.login.form.password" | translate }}</mat-label>
       <input
         matInput
-        formControlName="password"
+        [formField]="loginForm.password"
         type="password"
+        autocomplete="current-password"
         placeholder="{{ 'auth.login.form.placeholder.password' | translate }}"
       />
-      @if (form.get("password")?.hasError("required")) {
+      @if (loginForm.password().getError("required")) {
         <mat-error>{{
           "form.error.required"
             | translate: { field: ("auth.login.form.password" | translate) }
         }}</mat-error>
-      }
-      @if (form.get("password")?.hasError("minlength")) {
+      } @else if (loginForm.password().getError("minLength")) {
         <mat-error>{{ "form.error.passwordLength" | translate }}</mat-error>
       }
     </mat-form-field>
+    <button
+      mat-flat-button
+      type="submit"
+      class="w-full"
+      [disabled]="loginForm().invalid() || loginForm().submitting()"
+    >
+      @if (loginForm().submitting()) {
+        <mat-spinner diameter="18" />
+      } @else {
+        {{ "button.login" | translate }}
+      }
+    </button>
   </form>
-  <button
-    mat-flat-button
-    type="button"
-    class="w-full"
-    [disabled]="!form.valid || isLoggingIn()"
-    (click)="login()"
-  >
-    @if (isLoggingIn()) {
-      <mat-spinner diameter="18" />
-    } @else {
-      {{ "button.login" | translate }}
-    }
-  </button>
   <div class="text-center">
     <p class="text-body-2 pt-8 text-center bold">
       {{ "auth.noAccount" | translate }}
