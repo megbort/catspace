@@ -24,13 +24,14 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
       </p>
       <div class="flex justify-between gap-4">
         <button
+          type="button"
           mat-stroked-button
           class="w-full"
           (click)="openDialog('signUp')"
         >
           {{ 'button.signUp' | translate }}
         </button>
-        <button mat-flat-button class="w-full" (click)="openDialog('login')">
+        <button type="button" mat-flat-button class="w-full" (click)="openDialog('login')">
           {{ 'button.login' | translate }}
         </button>
       </div>

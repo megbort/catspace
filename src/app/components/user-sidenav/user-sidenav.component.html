@@ -1,13 +1,14 @@
 <div class="flex flex-col gap-8 p-4">
   <div class="flex justify-between">
     <button
+      type="button"
       mat-icon-button
       [attr.aria-label]="'button.close' | translate"
       (click)="sidenavClose.emit()"
     >
       <span class="material-icons">close</span>
     </button>
-    <button mat-flat-button (click)="newPost()">
+    <button type="button" mat-flat-button (click)="newPost()">
       {{ "button.newPost" | translate }}
     </button>
   </div>
@@ -29,7 +30,7 @@
         <p class="subtitle-1">{{ currentUser.name }}</p>
         <p>&#64;{{ currentUser.handle }}</p>
         <p class="text-body-2 text-catspace-orange">{{ currentUser.email }}</p>
-        <button mat-stroked-button class="narrow mt-2" (click)="editProfile()">
+        <button type="button" mat-stroked-button class="narrow mt-2" (click)="editProfile()">
           {{ "button.editProfile" | translate }}
         </button>
       </div>

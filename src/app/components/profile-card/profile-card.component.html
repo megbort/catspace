@@ -36,6 +36,7 @@
         {{ (following() ? "button.unfollow" : "button.follow") | translate }}
       </mat-button-toggle>
       <button
+        type="button"
         mat-stroked-button
         class="basis-1/2 card-button"
         (click)="view.emit(profile().id)"

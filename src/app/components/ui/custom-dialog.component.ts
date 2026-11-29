@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     <div class="flex flex-col p-4">
       <div class="flex justify-end">
         <button
+          type="button"
           class="small"
           mat-icon-button
           (click)="close()"

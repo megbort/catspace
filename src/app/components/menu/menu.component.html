@@ -71,6 +71,7 @@
       class="items-center justify-end gap-4 hidden md:flex md:justify-self-end"
     >
       <button
+        type="button"
         mat-icon-button
         class="theme-toggle"
         [attr.aria-label]="'a11y.toggleTheme' | translate"
@@ -84,6 +85,7 @@
       </button>
       @if (isLoggedIn()) {
         <button
+          type="button"
           class="rounded-full w-8 h-8 overflow-hidden group shadow-sm hover:shadow-md transition-all duration-200"
           [attr.aria-label]="'a11y.openAccountMenu' | translate"
           (click)="open.emit()"
@@ -98,6 +100,7 @@
           />
         </button>
         <button
+          type="button"
           mat-flat-button
           class="new-post-btn"
           (click)="openDialog('newPost')"
@@ -105,10 +108,10 @@
           {{ "button.newPost" | translate }}
         </button>
       } @else {
-        <button mat-stroked-button (click)="openDialog('signUp')">
+        <button type="button" mat-stroked-button (click)="openDialog('signUp')">
           {{ "button.signUp" | translate }}
         </button>
-        <button mat-flat-button (click)="openDialog('login')">
+        <button type="button" mat-flat-button (click)="openDialog('login')">
           {{ "button.login" | translate }}
         </button>
       }
@@ -117,6 +120,7 @@
     <!-- Mobile/Tablet menu -->
     <div class="flex items-center gap-2 md:hidden">
       <button
+        type="button"
         mat-icon-button
         class="theme-toggle"
         [attr.aria-label]="'a11y.toggleTheme' | translate"
@@ -129,6 +133,7 @@
         <mat-icon>{{ isDarkTheme() ? "light_mode" : "dark_mode" }}</mat-icon>
       </button>
       <button
+        type="button"
         mat-icon-button
         [matMenuTriggerFor]="menu"
         [attr.aria-label]="'a11y.openMenu' | translate"
@@ -174,16 +179,17 @@
         <mat-icon aria-hidden="true">person</mat-icon>
         <span>{{ "menu.myPage" | translate }}</span>
       </a>
-      <button mat-menu-item (click)="openDialog('newPost')">
+      <button type="button" mat-menu-item (click)="openDialog('newPost')">
         <mat-icon aria-hidden="true">add_box</mat-icon>
         <span>{{ "button.newPost" | translate }}</span>
       </button>
-      <button mat-menu-item (click)="logout()">
+      <button type="button" mat-menu-item (click)="logout()">
         <mat-icon aria-hidden="true">logout</mat-icon>
         <span>{{ "button.logout" | translate }}</span>
       </button>
     } @else {
       <button
+        type="button"
         mat-menu-item
         class="min-w-[150px]"
         (click)="openDialog('signUp')"
@@ -191,7 +197,7 @@
         <mat-icon aria-hidden="true">app_registration</mat-icon>
         <span>{{ "button.signUp" | translate }}</span>
       </button>
-      <button mat-menu-item (click)="openDialog('login')">
+      <button type="button" mat-menu-item (click)="openDialog('login')">
         <mat-icon aria-hidden="true">login</mat-icon>
         <span>{{ "button.login" | translate }}</span>
       </button>

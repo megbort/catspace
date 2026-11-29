@@ -32,6 +32,7 @@ export interface NotificationData {
       </div>
 
       <button
+        type="button"
         mat-icon-button
         (click)="dismiss()"
         [attr.aria-label]="'a11y.closeNotification' | translate"

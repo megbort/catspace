@@ -12,7 +12,7 @@
       class="subtitle-2 py-4"
       [innerHTML]="'home.heroSubtitle' | translate"
     ></p>
-    <button mat-flat-button (click)="signUp()" [disabled]="isLoggedIn()">
+    <button type="button" mat-flat-button (click)="signUp()" [disabled]="isLoggedIn()">
       {{ "button.createAccount" | translate }}
     </button>
   </div>
@@ -36,6 +36,7 @@
       <p class="text-body">{{ "home.description1" | translate }}</p>
       <p class="text-body">{{ "home.description2" | translate }}</p>
       <button
+        type="button"
         mat-flat-button
         (click)="signUp()"
         class="w-max"
