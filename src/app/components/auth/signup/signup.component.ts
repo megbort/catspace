@@ -19,8 +19,8 @@ import {
 } from '../../../services';
 import { LoginComponent } from '../login/login.component';
 import { CustomDialogComponent } from '../../ui/custom-dialog.component';
-import { catchError } from 'rxjs/internal/operators/catchError';
-import { finalize, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
+import { FirebaseError } from 'firebase/app';
 import { Router } from '@angular/router';
 
 @Component({
@@ -104,8 +104,8 @@ export class SignupComponent {
     this.dialog.open(LoginComponent, { width: '500px', autoFocus: false });
   }
 
-  private getErrorMessage(error: any): string {
-    if (error.code === 'auth/email-already-in-use') {
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof FirebaseError && error.code === 'auth/email-already-in-use') {
       return this.translate.instant('form.error.emailInUse');
     } else {
       return this.translate.instant('form.error.signUpDefault');

@@ -100,7 +100,7 @@ export class PostService {
     const postObservables = followedUserIds.map((userId) =>
       this.getPostsByProfileId(userId).pipe(
         map((posts) => posts || []),
-        catchError((error: any) => {
+        catchError((error: unknown) => {
           console.warn(`Failed to load posts for user ${userId}:`, error);
           return of([]);
         }),
@@ -115,7 +115,7 @@ export class PostService {
 
         return this.sortPostsByNewestFirst(allPosts);
       }),
-      catchError((error: any) => {
+      catchError((error: unknown) => {
         console.error('Error in getPostsFromFollowedUsers forkJoin:', error);
         return of([]);
       }),

@@ -317,9 +317,9 @@ export class CreatePostComponent {
             tap((imageUrl: string) => {
               this.createPost(currentUser.id, imageUrl, postId);
             }),
-            catchError((error: any) => {
+            catchError((error: unknown) => {
               const errorMessage =
-                error?.message ||
+                (error instanceof Error && error.message) ||
                 this.translate.instant('form.error.uploadFailed');
               this.notificationService.error(errorMessage);
               this.loader.hide();

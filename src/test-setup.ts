@@ -4,8 +4,10 @@ import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-
 
 const ANGULAR_TESTBED_SETUP = Symbol.for('@angular/cli/testbed-setup');
 
-if (!(globalThis as any)[ANGULAR_TESTBED_SETUP]) {
-  (globalThis as any)[ANGULAR_TESTBED_SETUP] = true;
+const globalScope = globalThis as Record<symbol, unknown>;
+
+if (!globalScope[ANGULAR_TESTBED_SETUP]) {
+  globalScope[ANGULAR_TESTBED_SETUP] = true;
 
   getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
     teardown: { destroyAfterEach: false },

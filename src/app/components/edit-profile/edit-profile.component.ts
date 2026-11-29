@@ -20,6 +20,7 @@ import {
   AuthService,
   UserService,
   MediaService,
+  User,
 } from '../../services';
 import { catchError, finalize, of, tap } from 'rxjs';
 
@@ -161,7 +162,7 @@ export class EditProfileComponent implements OnInit {
     }
   }
 
-  private updateProfile(currentUser: any, imageUrl: string): void {
+  private updateProfile(currentUser: User, imageUrl: string): void {
     const profileUpdates: ProfileUpdates = {
       name: this.form.value.name,
       handle: this.form.value.handle,
