@@ -1,9 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { GlobalStore } from '../shared/state/global.store';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class LoaderService {
   private readonly globalStore = inject(GlobalStore);
 

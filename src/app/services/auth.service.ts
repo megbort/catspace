@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, signal, Service } from '@angular/core';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -14,9 +14,7 @@ import { UserService } from './user.service';
 import { FIREBASE_AUTH } from '../shared/config';
 import { toObservable } from '@angular/core/rxjs-interop';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class AuthService {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);

@@ -58,7 +58,7 @@ These conventions apply when writing or changing code. (Standalone components, s
 
 **Forms:** Prefer Signal Forms (`@angular/forms/signals`) for new forms — signal-based state, type-safe field access, schema-based validation. Use Reactive Forms where Signal Forms don't fit.
 
-**Services:** Design around a single responsibility. Use `providedIn: 'root'` for singletons.
+**Services:** Design around a single responsibility. Use `@Service()` (Angular 22.1+ shorthand for `@Injectable({ providedIn: 'root' })`) for singletons; keep `@Injectable` only for non-root or multi providers.
 
 **RxJS:** `pipe()` to chain operators, `tap()` for side effects, `catchError()` for error handling, `filter()` to narrow types, `finalize()` for cleanup and ending loading states.
 

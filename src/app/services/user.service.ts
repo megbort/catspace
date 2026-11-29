@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { User } from './models';
 import { catchError, from, map, Observable, of, throwError } from 'rxjs';
 import {
@@ -12,9 +12,7 @@ import {
 } from 'firebase/firestore';
 import { FIRESTORE } from '../shared/config';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class UserService {
   firestore = inject(FIRESTORE);
 

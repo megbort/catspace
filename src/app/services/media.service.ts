@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap, take } from 'rxjs/operators';
@@ -23,9 +23,7 @@ export interface FileValidationOptions {
   maxDimensions?: { width: number; height: number };
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class MediaService {
   private readonly cloudinaryUrl = `https://api.cloudinary.com/v1_1/${environment.cloudinary.cloudName}/image/upload`;
   private readonly uploadCount = new Map<string, number>();
