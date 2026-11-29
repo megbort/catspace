@@ -81,7 +81,9 @@ Scaffold artifacts with the Angular CLI schematics from the shell, for example (
 
 The `firebase` MCP server (`firebase-tools mcp --only firestore,auth`) is configured in `.mcp.json`, and `.firebaserc` points it at `catspace-e7621`. That is the only Firebase project, so it is the live one. Run `npx firebase-tools login` once before using it.
 
-Use it to read, not change: `firebase_get_security_rules` and `firebase_validate_security_rules` for Firestore rules, `firestore_get_document` / `firestore_list_documents` / `firestore_query_collection` / `firestore_list_collections` to check real data against the models, `firestore_list_indexes` for query indexes, and `auth_get_users` to check an account. Every tool that creates, updates, deletes or deploys is denied in `.claude/settings.json`. Change live data and rules by hand in the Firebase console, never from an agent.
+Use it to read, not change: `firebase_get_security_rules` and `firebase_validate_security_rules` for Firestore rules, `firestore_get_document` / `firestore_list_documents` / `firestore_query_collection` / `firestore_list_collections` to check real data against the models, `firestore_list_indexes` for query indexes, and `auth_get_users` to check an account. Every tool that creates, updates, deletes or deploys is denied in `.claude/settings.json`. Change live data and rules by hand, never from an agent.
+
+`firestore.rules` (wired up in `firebase.json`) is the source of truth for Firestore security rules: reads are public, and each write is limited to the signed-in user who owns that path. Edit the file, then deploy it yourself with `npx firebase-tools deploy --only firestore:rules`; don't edit rules in the console, or the file and the live rules drift apart. When adding a new Firestore path or field, add a matching rule, or the write will be denied.
 
 ## Environment & Secrets
 
