@@ -8,11 +8,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
   selector: 'app-custom-dialog',
   imports: [MatButtonModule, MatIconModule, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col p-4">
       <div class="flex justify-end">
         <button
+          type="button"
           class="small"
           mat-icon-button
           (click)="close()"
@@ -22,9 +23,9 @@ import { TranslatePipe } from '@ngx-translate/core';
         </button>
       </div>
 
-      @if(title()){
+      @if (heading()) {
       <div class="text-center pb-1">
-        <h3>{{ title() }}</h3>
+        <h3>{{ heading() }}</h3>
       </div>
       }
 
@@ -35,7 +36,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   `,
 })
 export class CustomDialogComponent {
-  title = input<string>();
+  readonly heading = input<string>();
 
   private readonly dialogRef = inject(MatDialogRef<CustomDialogComponent>);
 

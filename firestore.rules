@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isUser(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function hasOnlyKeys(keys) {
+      return data().keys().hasOnly(keys);
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function userExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function postExists(ownerId, postId) {
+      return exists(/databases/$(database)/documents/users/$(ownerId)/posts/$(postId));
+    }
+
+    function isValidProfile() {
+      return isText(data().name, 100)
+        && isText(data().handle, 50)
+        && isText(data().description, 1000)
+        && (!('image' in data()) || isText(data().image, 2048));
+    }
+
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if isUser(uid)
+        && hasOnlyKeys(['name', 'handle', 'description', 'createdAt'])
+        && isValidProfile()
+        && isText(data().createdAt, 40);
+      allow update: if isUser(uid)
+        && data().diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'handle', 'description', 'image', 'updatedAt'])
+        && isValidProfile()
+        && isText(data().updatedAt, 40);
+
+      match /posts/{postId} {
+        allow read: if true;
+        allow create: if isUser(uid)
+          && hasOnlyKeys(['id', 'userId', 'title', 'image', 'description', 'favorites', 'comments', 'createdAt'])
+          && data().id == postId
+          && data().userId == uid
+          && isText(data().title, 200)
+          && data().title.size() > 0
+          && isText(data().image, 2048)
+          && isText(data().description, 1000)
+          && data().favorites == 0
+          && data().comments == []
+          && isText(data().createdAt, 40);
+
+        match /favorites/{favoriterId} {
+          allow read: if true;
+          allow create, update: if isUser(favoriterId)
+            && postExists(uid, postId)
+            && hasOnlyKeys(['userId', 'favoritedAt'])
+            && data().userId == favoriterId
+            && isText(data().favoritedAt, 40);
+          allow delete: if isUser(favoriterId);
+        }
+      }
+
+      match /favorites/{postId} {
+        allow read: if true;
+        allow create, update: if isUser(uid)
+          && hasOnlyKeys(['postId', 'postOwnerId', 'favoritedAt'])
+          && data().postId == postId
+          && postExists(data().postOwnerId, postId)
+          && isText(data().favoritedAt, 40);
+        allow delete: if isUser(uid);
+      }
+
+      match /following/{followedId} {
+        allow read: if true;
+        allow create, update: if isUser(uid)
+          && userExists(followedId)
+          && hasOnlyKeys(['userId', 'followedAt'])
+          && data().userId == followedId
+          && isText(data().followedAt, 40);
+        allow delete: if isUser(uid);
+      }
+
+      match /followers/{followerId} {
+        allow read: if true;
+        allow create, update: if isUser(followerId)
+          && userExists(uid)
+          && hasOnlyKeys(['userId', 'followedAt'])
+          && data().userId == followerId
+          && isText(data().followedAt, 40);
+        allow delete: if isUser(followerId);
+      }
+    }
+  }
+}

@@ -5,14 +5,14 @@ import { LoaderService } from '../../services/loader.service';
 @Component({
   selector: 'app-loader',
   imports: [MatProgressSpinnerModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="fixed inset-0 flex items-center justify-center bg-black/20 z-[9999] transition-opacity duration-300"
-      [class.opacity-0]="!isVisible"
-      [class.invisible]="!isVisible"
-      [class.opacity-100]="isVisible"
-      [class.visible]="isVisible"
+      [class.opacity-0]="!isVisible()"
+      [class.invisible]="!isVisible()"
+      [class.opacity-100]="isVisible()"
+      [class.visible]="isVisible()"
     >
       <div class="flex items-center justify-center">
         <mat-spinner></mat-spinner>
@@ -23,7 +23,5 @@ import { LoaderService } from '../../services/loader.service';
 export class LoaderComponent {
   private readonly loaderService = inject(LoaderService);
 
-  get isVisible() {
-    return this.loaderService.isLoading();
-  }
+  readonly isVisible = this.loaderService.isLoading;
 }

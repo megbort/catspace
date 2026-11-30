@@ -24,26 +24,23 @@ import { BannerComponent } from '../ui/banner.component';
     BannerComponent,
   ],
   templateUrl: './menu.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './menu.component.scss',
 })
 export class MenuComponent {
-  open = output<void>();
-  isLoggedIn = computed(() => this.authService.currentUserSignal());
+  public readonly authService = inject(AuthService);
+  private readonly themeService = inject(ThemeService);
+  private readonly lazyDialog = inject(LazyDialogService);
+
+  readonly open = output<void>();
+  readonly currentUser = this.authService.currentUserSignal;
+  readonly isLoggedIn = computed(() => !!this.currentUser());
   isDarkTheme = computed(() => this.themeService.theme() === 'dark');
 
   defaultDialogProperties = {
     width: '500px',
     autoFocus: false,
   };
-
-  public readonly authService = inject(AuthService);
-  private readonly themeService = inject(ThemeService);
-  private readonly lazyDialog = inject(LazyDialogService);
-
-  get currentUser() {
-    return this.authService.currentUserSignal();
-  }
 
   async openDialog(dialog: DialogType): Promise<void> {
     if (dialog === Dialog.SignUp) {

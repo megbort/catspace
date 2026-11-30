@@ -44,6 +44,10 @@
       "required": "This field is required.",
       "passwordLength": "Password must be at least 6 characters long.",
       "nameLength": "Name must be at least 2 characters long.",
+      "nameMaxLength": "Name can't exceed 100 characters.",
+      "handleMaxLength": "Handle can't exceed 50 characters.",
+      "titleLength": "Title must be at least 2 characters long.",
+      "titleMaxLength": "Title can't exceed 200 characters.",
       "descriptionLength": "Description can't exceed 400 characters.",
       "invalidFileType": "Please select a valid image file (JPG, JPEG, or PNG).",
       "fileTooLarge": "File size must be less than 5MB.",
@@ -200,7 +204,14 @@
     "followingFeed": "Posts from people you follow",
     "userPosts": "{{name}}'s posts",
     "avatar": "{{name}}'s avatar",
-    "featuredProfiles": "Featured cat profiles"
+    "featuredProfiles": "Featured cat profiles",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "catspaceLogo": "Catspace logo",
+    "mainNavigation": "Main",
+    "avatarPreview": "Profile picture preview",
+    "heroImage": "A drawing of many cats",
+    "aboutImage": "Two orange cats"
   },
   "pageTitle": {
     "home": "Home",

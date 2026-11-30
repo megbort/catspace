@@ -1,6 +1,6 @@
-<app-custom-dialog [title]="'createPost.title' | translate">
-  <form [formGroup]="form">
-    @if (form.get("image")?.value) {
+<app-custom-dialog [heading]="'createPost.title' | translate">
+  <form [formRoot]="postForm">
+    @if (previewUrl(); as previewUrl) {
       <div
         #imageContainer
         class="relative overflow-hidden rounded w-full cursor-grab active:cursor-grabbing select-none bg-catspace-grey min-h-[300px]"
@@ -12,7 +12,7 @@
       >
         <img
           #imageElement
-          [src]="form.get('image')?.value"
+          [src]="previewUrl"
           class="absolute left-1/2 top-1/2 pointer-events-none user-select-none max-w-none"
           [style.width.px]="baseW()"
           [style.height.px]="baseH()"
@@ -41,7 +41,7 @@
             type="button"
             [disabled]="!canZoomOut()"
             (click)="zoomOut()"
-            aria-label="Zoom out"
+            [attr.aria-label]="'a11y.zoomOut' | translate"
           >
             <span class="material-symbols-outlined icon-20">remove</span>
           </button>
@@ -50,7 +50,7 @@
             type="button"
             [disabled]="!canZoomIn()"
             (click)="zoomIn()"
-            aria-label="Zoom in"
+            [attr.aria-label]="'a11y.zoomIn' | translate"
           >
             <span class="material-symbols-outlined icon-20">add</span>
           </button>
@@ -93,10 +93,17 @@
         </mat-label>
         <input
           matInput
-          formControlName="title"
+          [formField]="postForm.title"
           type="text"
           [placeholder]="'createPost.form.titlePlaceholder' | translate"
         />
+        @if (postForm.title().getError("required")) {
+          <mat-error>{{ "form.error.required" | translate }}</mat-error>
+        } @else if (postForm.title().getError("minLength")) {
+          <mat-error>{{ "form.error.titleLength" | translate }}</mat-error>
+        } @else if (postForm.title().getError("maxLength")) {
+          <mat-error>{{ "form.error.titleMaxLength" | translate }}</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
@@ -105,10 +112,12 @@
         </mat-label>
         <textarea
           matInput
-          formControlName="description"
-          type="text"
+          [formField]="postForm.description"
           [placeholder]="'createPost.form.descriptionPlaceholder' | translate"
         ></textarea>
+        @if (postForm.description().getError("maxLength")) {
+          <mat-error>{{ "form.error.descriptionLength" | translate }}</mat-error>
+        }
       </mat-form-field>
     </div>
 
@@ -118,12 +127,11 @@
       </button>
       <button
         mat-flat-button
-        type="button"
+        type="submit"
         class="flex-1"
-        (click)="post()"
-        [disabled]="isPosting()"
+        [disabled]="postForm().submitting()"
       >
-        @if (isPosting()) {
+        @if (postForm().submitting()) {
           <mat-spinner diameter="18" />
         } @else {
           {{ "button.post" | translate }}

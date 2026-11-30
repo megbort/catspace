@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   inject,
   input,
   output,
@@ -39,11 +40,11 @@ export interface FollowEvent {
     MatButtonToggleModule,
     UnpicImageDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-card.component.html',
 })
 export class ProfileCardComponent implements OnInit {
-  profile = input<User>({
+  readonly profile = input<User>({
     id: '',
     email: '',
     image: '',
@@ -57,7 +58,7 @@ export class ProfileCardComponent implements OnInit {
     tags: [],
   });
 
-  view = output<string>();
+  readonly view = output<string>();
 
   following = signal(false);
   followerCount = signal(0);
@@ -68,11 +69,11 @@ export class ProfileCardComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
 
-  get formattedTags(): string {
-    return this.profile()
-      .tags.map((tag: string) => `#${tag}`)
-      .join(' ');
-  }
+  readonly formattedTags = computed(() =>
+    this.profile()
+      .tags.map((tag) => `#${tag}`)
+      .join(' '),
+  );
 
   ngOnInit(): void {
     this.loadFollowerCount();

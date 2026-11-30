@@ -1,10 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { signal, Service } from '@angular/core';
 
 type ThemeMode = 'light' | 'dark';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class ThemeService {
   private readonly storageKey = 'catspace-theme';
   private readonly mode = signal<ThemeMode>(this.getInitialTheme());

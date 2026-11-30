@@ -46,10 +46,10 @@
           </p>
         </div>
         @if (isOwner()) {
-          <button mat-flat-button class="w-full" (click)="newPost()">
+          <button type="button" mat-flat-button class="w-full" (click)="newPost()">
             {{ "button.newPost" | translate }}
           </button>
-          <button mat-stroked-button class="w-full" (click)="editProfile()">
+          <button type="button" mat-stroked-button class="w-full" (click)="editProfile()">
             {{ "button.editProfile" | translate }}
           </button>
         } @else {

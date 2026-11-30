@@ -53,8 +53,8 @@ import {
   ],
 })
 export class SkeletonComponent {
-  width = input<string | number>('100%');
-  height = input<string | number>('1rem');
+  readonly width = input<string | number>('100%');
+  readonly height = input<string | number>('1rem');
 
   protected readonly resolvedWidth = computed(() =>
     this.toCssSize(this.width()),

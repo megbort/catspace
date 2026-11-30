@@ -1,13 +1,14 @@
 <div class="flex flex-col gap-8 p-4">
   <div class="flex justify-between">
     <button
+      type="button"
       mat-icon-button
       [attr.aria-label]="'button.close' | translate"
       (click)="sidenavClose.emit()"
     >
       <span class="material-icons">close</span>
     </button>
-    <button mat-flat-button (click)="newPost()">
+    <button type="button" mat-flat-button (click)="newPost()">
       {{ "button.newPost" | translate }}
     </button>
   </div>
@@ -19,7 +20,7 @@
             currentUser.image ||
             'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png'
           "
-          [alt]="currentUser.name + '\'s avatar'"
+          [alt]="'a11y.avatar' | translate: { name: currentUser.name }"
           class="w-full h-full object-cover"
         />
       }
@@ -29,7 +30,7 @@
         <p class="subtitle-1">{{ currentUser.name }}</p>
         <p>&#64;{{ currentUser.handle }}</p>
         <p class="text-body-2 text-catspace-orange">{{ currentUser.email }}</p>
-        <button mat-stroked-button class="narrow mt-2" (click)="editProfile()">
+        <button type="button" mat-stroked-button class="narrow mt-2" (click)="editProfile()">
           {{ "button.editProfile" | translate }}
         </button>
       </div>
@@ -37,36 +38,29 @@
   </div>
   <div class="pl-20 mt-8">
     <ul class="flex flex-col gap-8">
-      <li
-        class="menu-item"
-        routerLink="/my-page"
-        (click)="sidenavClose.emit()"
-        (keypress)="sidenavClose.emit()"
-      >
-        <span class="material-symbols-outlined">person</span>
-        <p class="subtitle-2">{{ "menu.myPage" | translate }}</p>
+      <li>
+        <a class="menu-item" routerLink="/my-page" (click)="sidenavClose.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">person</span>
+          <span class="subtitle-2">{{ "menu.myPage" | translate }}</span>
+        </a>
       </li>
-      <li
-        class="menu-item"
-        routerLink="/following"
-        (click)="sidenavClose.emit()"
-        (keypress)="sidenavClose.emit()"
-      >
-        <span class="material-symbols-outlined">pets</span>
-        <p class="subtitle-2">{{ "menu.following" | translate }}</p>
+      <li>
+        <a class="menu-item" routerLink="/following" (click)="sidenavClose.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">pets</span>
+          <span class="subtitle-2">{{ "menu.following" | translate }}</span>
+        </a>
       </li>
-      <li
-        class="menu-item"
-        routerLink="/favorites"
-        (click)="sidenavClose.emit()"
-        (keypress)="sidenavClose.emit()"
-      >
-        <span class="material-symbols-outlined">favorite</span>
-        <p class="subtitle-2">{{ "menu.favorites" | translate }}</p>
+      <li>
+        <a class="menu-item" routerLink="/favorites" (click)="sidenavClose.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+          <span class="subtitle-2">{{ "menu.favorites" | translate }}</span>
+        </a>
       </li>
-      <li class="menu-item" (click)="logout()" (keypress)="logout()">
-        <span class="material-symbols-outlined">logout</span>
-        <p class="subtitle-2">{{ "menu.logout" | translate }}</p>
+      <li>
+        <button type="button" class="menu-item" (click)="logout()">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          <span class="subtitle-2">{{ "menu.logout" | translate }}</span>
+        </button>
       </li>
     </ul>
   </div>

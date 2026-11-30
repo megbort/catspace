@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,7 +16,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
     TranslatePipe,
     CustomDialogComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <app-custom-dialog>
     <div class="flex flex-col gap-4">
       <p class="subtitle-2 p-2">
@@ -24,13 +24,14 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
       </p>
       <div class="flex justify-between gap-4">
         <button
+          type="button"
           mat-stroked-button
           class="w-full"
           (click)="openDialog('signUp')"
         >
           {{ 'button.signUp' | translate }}
         </button>
-        <button mat-flat-button class="w-full" (click)="openDialog('login')">
+        <button type="button" mat-flat-button class="w-full" (click)="openDialog('login')">
           {{ 'button.login' | translate }}
         </button>
       </div>
@@ -38,10 +39,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
   </app-custom-dialog>`,
 })
 export class AuthMessageComponent {
-  constructor(
-    private readonly dialog: MatDialog,
-    private readonly dialogRef: MatDialogRef<AuthMessageComponent>
-  ) {}
+  private readonly dialog = inject(MatDialog);
+  private readonly dialogRef = inject(MatDialogRef<AuthMessageComponent>);
 
   openDialog(dialog: DialogType): void {
     this.dialogRef.close();

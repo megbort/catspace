@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { StoryObj, Meta } from '@storybook/angular';
 import { expect, within } from 'storybook/test';
 
@@ -17,7 +17,6 @@ import { expect, within } from 'storybook/test';
       }
     `,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: ` <div class="p-4 overflow-y-scroll h-full">
     <table>
       <thead class="text-left">
@@ -28,43 +27,43 @@ import { expect, within } from 'storybook/test';
       </thead>
       <tr>
         <td>
-          <h1 class="py-2 mr-12">{{ h1 }}</h1>
+          <h1 class="py-2 mr-12">{{ h1() }}</h1>
         </td>
         <td>h1</td>
       </tr>
       <tr>
         <td>
-          <h2 class="py-2 mr-12">{{ h2 }}</h2>
+          <h2 class="py-2 mr-12">{{ h2() }}</h2>
         </td>
         <td>h2</td>
       </tr>
       <tr>
         <td>
-          <p class="py-2 mr-12 subtitle-1">{{ subtitle1 }}</p>
+          <p class="py-2 mr-12 subtitle-1">{{ subtitle1() }}</p>
         </td>
         <td>subtitle-1</td>
       </tr>
       <tr>
         <td>
-          <p class="py-2 mr-12 subtitle-2">{{ subtitle2 }}</p>
+          <p class="py-2 mr-12 subtitle-2">{{ subtitle2() }}</p>
         </td>
         <td>subtitle-2</td>
       </tr>
       <tr>
         <td>
-          <p class="py-2 mr-12 text-body-1">{{ body1 }}</p>
+          <p class="py-2 mr-12 text-body-1">{{ body1() }}</p>
         </td>
         <td>text-body-1</td>
       </tr>
       <tr>
         <td>
-          <p class="py-2 mr-12 text-body-2">{{ body2 }}</p>
+          <p class="py-2 mr-12 text-body-2">{{ body2() }}</p>
         </td>
         <td>text-body-2</td>
       </tr>
       <tr>
         <td>
-          <p class="py-2 mr-12 text-body-1 text-caption">{{ caption }}</p>
+          <p class="py-2 mr-12 text-body-1 text-caption">{{ caption() }}</p>
         </td>
         <td>text-caption</td>
       </tr>
@@ -72,13 +71,13 @@ import { expect, within } from 'storybook/test';
   </div>`,
 })
 class TypographicComponent {
-  @Input() public h1: string | undefined;
-  @Input() public h2: string | undefined;
-  @Input() public subtitle1: string | undefined;
-  @Input() public subtitle2: string | undefined;
-  @Input() public body1: string | undefined;
-  @Input() public body2: string | undefined;
-  @Input() public caption: string | undefined;
+  readonly h1 = input<string>();
+  readonly h2 = input<string>();
+  readonly subtitle1 = input<string>();
+  readonly subtitle2 = input<string>();
+  readonly body1 = input<string>();
+  readonly body2 = input<string>();
+  readonly caption = input<string>();
 }
 
 export default {

@@ -44,6 +44,10 @@
       "required": "Ce champ est obligatoire.",
       "passwordLength": "Le mot de passe doit contenir au moins 6 caractères.",
       "nameLength": "Le nom doit contenir au moins 2 caractères.",
+      "nameMaxLength": "Le nom ne peut pas dépasser 100 caractères.",
+      "handleMaxLength": "L'identifiant ne peut pas dépasser 50 caractères.",
+      "titleLength": "Le titre doit contenir au moins 2 caractères.",
+      "titleMaxLength": "Le titre ne peut pas dépasser 200 caractères.",
       "descriptionLength": "La description ne peut pas dépasser 400 caractères.",
       "invalidFileType": "Veuillez sélectionner un fichier image valide (JPG, JPEG ou PNG).",
       "fileTooLarge": "La taille du fichier doit être inférieure à 5 Mo.",
@@ -200,7 +204,14 @@
     "followingFeed": "Posts des profils que tu suis",
     "userPosts": "Posts de {{name}}",
     "avatar": "Avatar de {{name}}",
-    "featuredProfiles": "Profils de chats en vedette"
+    "featuredProfiles": "Profils de chats en vedette",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "catspaceLogo": "Logo de Catspace",
+    "mainNavigation": "Principale",
+    "avatarPreview": "Aperçu de la photo de profil",
+    "heroImage": "Un dessin plein de chats",
+    "aboutImage": "Deux chats roux"
   },
   "pageTitle": {
     "home": "Accueil",
