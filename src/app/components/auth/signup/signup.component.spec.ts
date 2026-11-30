@@ -50,7 +50,11 @@ describe('SignupComponent', () => {
       [...element.querySelectorAll<HTMLButtonElement>('button')].find(
         (b) => b.textContent?.trim() === label,
       )!;
-    return { fixture, component: fixture.componentInstance, text, button };
+    const submit = async () => {
+      element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+    };
+    return { fixture, component: fixture.componentInstance, element, text, button, submit };
   };
 
   it('moves between the profile and credentials steps', () => {
@@ -66,20 +70,47 @@ describe('SignupComponent', () => {
     expect(text()).toContain('auth.signUp.step1');
   });
 
-  it('does not register while the form is invalid', () => {
-    const { component } = render();
+  it('does not register while the form is invalid', async () => {
+    const { submit } = render();
 
-    component.signUp();
+    await submit();
 
     expect(authService.register).not.toHaveBeenCalled();
   });
 
-  it('registers, notifies, closes and navigates to featured on success', () => {
-    authService.register.mockReturnValue(of(undefined));
-    const { component } = render();
-    component.form.setValue(validForm);
+  it.each([
+    ['name', 101],
+    ['handle', 51],
+    ['description', 401],
+  ] as const)('does not register when the %s is longer than the database allows', async (field, length) => {
+    const { component, submit } = render();
+    component.account.set({ ...validForm, [field]: 'x'.repeat(length) });
 
-    component.signUp();
+    await submit();
+
+    expect(component.signupForm[field]().getError('maxLength')).toBeTruthy();
+    expect(authService.register).not.toHaveBeenCalled();
+  });
+
+  it('disables sign up until the credentials are valid', () => {
+    const { fixture, component, button } = render();
+    component.account.set({ ...validForm, password: '123' });
+    button('button.next').click();
+    fixture.detectChanges();
+
+    expect(button('button.signUp').disabled).toBe(true);
+
+    component.account.set(validForm);
+    fixture.detectChanges();
+    expect(button('button.signUp').disabled).toBe(false);
+  });
+
+  it('registers, notifies, closes and navigates to featured on success', async () => {
+    authService.register.mockReturnValue(of(undefined));
+    const { component, submit } = render();
+    component.account.set(validForm);
+
+    await submit();
 
     expect(authService.register).toHaveBeenCalledWith('kiku@example.com', 'secret1', {
       name: 'Kiku',
@@ -90,24 +121,24 @@ describe('SignupComponent', () => {
     expect(dialogRef.close).toHaveBeenCalledOnce();
     expect(router.navigate).toHaveBeenCalledWith(['/featured']);
     expect(loader.hide).toHaveBeenCalledOnce();
-    expect(component.isSigningUp()).toBe(false);
+    expect(component.signupForm().submitting()).toBe(false);
   });
 
   it.each([
     [new FirebaseError('auth/email-already-in-use', 'in use'), 'form.error.emailInUse'],
     [new FirebaseError('auth/network-request-failed', 'offline'), 'form.error.signUpDefault'],
     [new Error('unknown'), 'form.error.signUpDefault'],
-  ])('maps %s to %s', (error, message) => {
+  ])('maps %s to %s', async (error, message) => {
     authService.register.mockReturnValue(throwError(() => error));
-    const { component } = render();
-    component.form.setValue(validForm);
+    const { component, submit } = render();
+    component.account.set(validForm);
 
-    component.signUp();
+    await submit();
 
     expect(notificationService.error).toHaveBeenCalledWith(message);
     expect(dialogRef.close).not.toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
-    expect(component.isSigningUp()).toBe(false);
+    expect(component.signupForm().submitting()).toBe(false);
   });
 
   it('switches to the login dialog', () => {

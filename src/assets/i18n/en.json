@@ -44,6 +44,8 @@
       "required": "This field is required.",
       "passwordLength": "Password must be at least 6 characters long.",
       "nameLength": "Name must be at least 2 characters long.",
+      "nameMaxLength": "Name can't exceed 100 characters.",
+      "handleMaxLength": "Handle can't exceed 50 characters.",
       "descriptionLength": "Description can't exceed 400 characters.",
       "invalidFileType": "Please select a valid image file (JPG, JPEG, or PNG).",
       "fileTooLarge": "File size must be less than 5MB.",

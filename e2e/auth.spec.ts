@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Authentication', () => {
-  test('Sign Up opens the signup dialog with expected fields', async ({
+  test('Sign Up dialog limits and validates its fields', async ({
     page,
   }) => {
     await page.goto('/home');
@@ -11,10 +11,17 @@ test.describe('Authentication', () => {
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('input[formcontrolname="name"]')).toBeVisible();
+    await expect(dialog.getByLabel('Profile Name')).toHaveAttribute('maxlength', '100');
+    await expect(dialog.getByLabel('Handle')).toHaveAttribute('maxlength', '50');
+
+    await dialog.getByRole('button', { name: 'Next' }).click();
+    const email = dialog.getByLabel('Email');
+    await email.fill('not-an-email');
+    await email.blur();
     await expect(
-      dialog.locator('input[formcontrolname="handle"]')
+      dialog.getByText('The email address is invalid. Please enter a valid email.')
     ).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Sign Up', exact: true })).toBeDisabled();
   });
 
   test('Login with demo credentials authenticates and updates the nav', async ({
