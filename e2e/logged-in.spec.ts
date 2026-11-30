@@ -53,10 +53,15 @@ test.describe('Logged-in user', () => {
     await expect(main.getByRole('button', { name: /Follow/ })).toHaveCount(0);
   });
 
-  test('previews and removes an image in a new post without posting', async ({ page }) => {
+  test('validates a new post and previews and removes an image without posting', async ({ page }) => {
     await openMyPage(page);
     await page.locator('#main').getByRole('button', { name: 'New Post' }).click();
     const dialog = page.getByRole('dialog');
+
+    // Submit only before an image is chosen, so a broken check can never create a post.
+    await expect(dialog.getByLabel('Post Title')).toHaveAttribute('maxlength', '200');
+    await dialog.getByRole('button', { name: 'Post', exact: true }).click();
+    await expect(dialog.getByText('This field is required.')).toBeVisible();
 
     await dialog.locator('input[type="file"]').setInputFiles(imageFile);
 

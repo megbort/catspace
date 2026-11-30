@@ -54,7 +54,13 @@ describe('CreatePostComponent', () => {
     const element = fixture.nativeElement as HTMLElement;
     const byLabel = (label: string) =>
       element.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
-    return { fixture, component: fixture.componentInstance, element, byLabel };
+    const submit = async () => {
+      element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+    };
+    const setContent = (title: string, description = '') =>
+      fixture.componentInstance.postContent.set({ title, description });
+    return { fixture, component: fixture.componentInstance, element, byLabel, submit, setContent };
   };
 
   const selectFile = async (component: CreatePostComponent, file: File) => {
@@ -89,7 +95,7 @@ describe('CreatePostComponent', () => {
       await selectFile(component, imageFile());
       fixture.detectChanges();
 
-      expect(component.form.value.image).toMatch(/^data:image\/png;base64,/);
+      expect(component.previewUrl()).toMatch(/^data:image\/png;base64,/);
       expect(byLabel('a11y.zoomOut').disabled).toBe(true);
 
       byLabel('a11y.zoomIn').click();
@@ -106,41 +112,59 @@ describe('CreatePostComponent', () => {
 
       expect(component.selectedFile()).toBeNull();
       expect(component.previewUrl()).toBeNull();
-      expect(component.form.value.image).toBe('');
     });
   });
 
   describe('posting', () => {
-    it('requires an image', () => {
-      const { component } = render();
-      component.form.patchValue({ title: 'Nap time' });
+    it('requires an image', async () => {
+      const { submit, setContent } = render();
+      setContent('Nap time');
 
-      component.post();
+      await submit();
 
       expect(notificationService.error).toHaveBeenCalledWith('form.error.imageRequired');
       expect(mediaService.uploadPostImage).not.toHaveBeenCalled();
-      expect(loader.hide).toHaveBeenCalled();
+      expect(loader.show).not.toHaveBeenCalled();
     });
 
-    it('does nothing while the title is invalid', () => {
-      const { component } = render();
+    it.each([
+      ['an empty title', '', 'form.error.required'],
+      ['a one-letter title', 'N', 'form.error.titleLength'],
+      ['a title over 200 characters', 'x'.repeat(201), 'form.error.titleMaxLength'],
+    ])('shows an error and does not post with %s', async (_, title, message) => {
+      const { fixture, component, element, submit, setContent } = render();
+      await selectFile(component, imageFile());
+      setContent(title);
 
-      component.post();
+      await submit();
+      fixture.detectChanges();
 
+      expect(element.querySelector('mat-error')?.textContent?.trim()).toBe(message);
       expect(loader.show).not.toHaveBeenCalled();
+      expect(mediaService.uploadPostImage).not.toHaveBeenCalled();
+    });
+
+    it('does not post a description over 400 characters', async () => {
+      const { component, submit, setContent } = render();
+      await selectFile(component, imageFile());
+      setContent('Nap time', 'x'.repeat(401));
+
+      await submit();
+
+      expect(component.postForm.description().getError('maxLength')).toBeTruthy();
+      expect(mediaService.uploadPostImage).not.toHaveBeenCalled();
     });
 
     it('uploads the image then creates the post', async () => {
       mediaService.uploadPostImage.mockReturnValue(of('https://img/cat.jpg'));
       postService.createPost.mockReturnValue(of(undefined));
-      const { component } = render();
+      const { component, submit, setContent } = render();
       const file = imageFile();
       await selectFile(component, file);
-      component.form.patchValue({ title: 'Nap time', description: 'Sunbeam' });
+      setContent('Nap time', 'Sunbeam');
 
-      component.post();
+      await submit();
 
-      await vi.waitFor(() => expect(postService.createPost).toHaveBeenCalled());
       expect(mediaService.uploadPostImage).toHaveBeenCalledWith(file, 'post-1');
       expect(postService.createPost).toHaveBeenCalledWith(
         USERS[0]!.id,
@@ -149,31 +173,48 @@ describe('CreatePostComponent', () => {
       );
       expect(notificationService.success).toHaveBeenCalledWith('createPost.success.postCreated');
       expect(dialog.closeAll).toHaveBeenCalledOnce();
+      expect(loader.hide).toHaveBeenCalledOnce();
+      expect(component.postForm().submitting()).toBe(false);
+    });
+
+    it('reports a failed post save and keeps the dialog open', async () => {
+      mediaService.uploadPostImage.mockReturnValue(of('https://img/cat.jpg'));
+      postService.createPost.mockReturnValue(throwError(() => new Error('denied')));
+      const { component, submit, setContent } = render();
+      await selectFile(component, imageFile());
+      setContent('Nap time');
+
+      await submit();
+
+      expect(notificationService.error).toHaveBeenCalledWith('createPost.error.postFailed');
+      expect(dialog.closeAll).not.toHaveBeenCalled();
+      expect(loader.hide).toHaveBeenCalledOnce();
     });
 
     it('re-enables posting after an upload failure', async () => {
       mediaService.uploadPostImage.mockReturnValue(throwError(() => new Error('Upload quota exceeded')));
-      const { fixture, component, element } = render();
+      const { fixture, component, element, submit, setContent } = render();
       await selectFile(component, imageFile());
-      component.form.patchValue({ title: 'Nap time' });
+      setContent('Nap time');
 
-      component.post();
-
-      await vi.waitFor(() => expect(notificationService.error).toHaveBeenCalledWith('Upload quota exceeded'));
+      await submit();
       fixture.detectChanges();
+
+      expect(notificationService.error).toHaveBeenCalledWith('Upload quota exceeded');
       const postButton = [...element.querySelectorAll<HTMLButtonElement>('button')].find(
         (b) => b.textContent?.trim() === 'button.post',
       )!;
       expect(postButton.disabled).toBe(false);
       expect(postService.createPost).not.toHaveBeenCalled();
+      expect(loader.hide).toHaveBeenCalledOnce();
     });
 
-    it('reports a missing user', () => {
+    it('reports a missing user', async () => {
       currentUserSignal.set(null);
-      const { component } = render();
-      component.form.patchValue({ title: 'Nap time' });
+      const { submit, setContent } = render();
+      setContent('Nap time');
 
-      component.post();
+      await submit();
 
       expect(notificationService.error).toHaveBeenCalledWith('form.error.userNotFound');
     });

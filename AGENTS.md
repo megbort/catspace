@@ -38,14 +38,14 @@ CI (`.github/workflows/test.yml`) runs `ng test`, `npm run test:rules` then the 
 ## Key Patterns
 
 - **Dialogs:** Feature components like `SignupComponent` and `CreatePostComponent` are opened as Angular Material dialogs, not navigated to as pages.
-- **Reactive Forms:** Used throughout for auth and post creation (`FormBuilder`, `FormGroup`, `Validators`).
+- **Signal Forms:** Every form (login, signup, edit profile, create post) uses `@angular/forms/signals`: a model `signal()`, `form()` with schema validators, `[formRoot]` on the `<form>` with a `submission.action`, and `[formField]` on each `matInput`. The submit button reads `form().submitting()` for its spinner. Length limits must match `firestore.rules`; profile limits live in `PROFILE_LIMITS` (`src/app/shared/config/profile-limits.ts`).
 - **Barrel exports:** `src/app/services/index.ts` and `src/app/shared/index.ts` re-export services and utilities.
 - **Models:** TypeScript interfaces for `User` and `Post` live in `src/app/services/models/`. `User` has fields: `id`, `email`, `image`, `handle`, `name`, `description`, `posts[]`, `following[]`, `favorites[]`, `followers[]`, `tags[]`. `Post` has: `id`, `title`, `image`, `description`, `favorites`, `comments[]`, `createdAt?`, `userId?`. Note: `User.posts` and `Post.comments` are unused placeholder fields — real posts are fetched from the `users/{uid}/posts` subcollection via `PostService`, not this array, and no comment feature exists yet. Don't rely on either field. `User.email` is filled only for the signed-in user, from Firebase Auth. Profile docs are public, so never store an email (or other private data) in `users/{uid}`.
 - **Mocks:** `src/app/services/mocks/` contains mock data used in tests and Storybook stories.
 
 ## Coding Standards
 
-These conventions apply when writing or changing code. (Standalone components, signals, reactive forms, and `inject()` are already covered above.)
+These conventions apply when writing or changing code. (Standalone components, signals, Signal Forms, and `inject()` are already covered above.)
 
 **TypeScript:** Strict type checking. Prefer type inference when the type is obvious. Avoid `any` — use `unknown` when a type is uncertain. Use semicolons and single quotes. Keep comments minimal — favor self-documenting code.
 
@@ -57,7 +57,7 @@ These conventions apply when writing or changing code. (Standalone components, s
 
 **Templates:** Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`/`*ngFor`/`*ngSwitch`. Use the async pipe for observables. Don't assume globals like `new Date()` are available.
 
-**Forms:** Prefer Signal Forms (`@angular/forms/signals`) for new forms — signal-based state, type-safe field access, schema-based validation. Use Reactive Forms where Signal Forms don't fit.
+**Forms:** Use Signal Forms (`@angular/forms/signals`) — signal-based state, type-safe field access, schema-based validation. Reactive Forms are no longer used; only reach for them where Signal Forms genuinely can't fit.
 
 **Services:** Design around a single responsibility. Use `@Service()` (Angular 22.1+ shorthand for `@Injectable({ providedIn: 'root' })`) for singletons; keep `@Injectable` only for non-root or multi providers.
 
