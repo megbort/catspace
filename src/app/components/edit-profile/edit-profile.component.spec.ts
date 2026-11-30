@@ -42,9 +42,17 @@ describe('EditProfileComponent', () => {
     });
   });
 
+  let submit: () => Promise<void>;
+
   const render = () => {
     const fixture = TestBed.createComponent(EditProfileComponent);
     fixture.detectChanges();
+    submit = async () => {
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('form')!
+        .dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+    };
     return fixture.componentInstance;
   };
 
@@ -53,13 +61,31 @@ describe('EditProfileComponent', () => {
     await vi.waitFor(() => expect(component.previewUrl()).not.toBeNull());
   };
 
-  it('prefills the form from the current user', () => {
-    expect(render().form.getRawValue()).toEqual({
+  it('prefills the form and avatar from the current user', () => {
+    const component = render();
+
+    expect(component.profile()).toEqual({
       name: user.name,
       handle: user.handle,
       description: user.description,
-      avatar: user.image,
     });
+    expect(component.avatarUrl()).toBe(user.image);
+  });
+
+  it.each([
+    ['name', 'x'.repeat(101)],
+    ['handle', 'x'.repeat(51)],
+    ['description', 'x'.repeat(401)],
+    ['name', 'K'],
+    ['handle', ''],
+  ] as const)('does not save an invalid %s', async (field, value) => {
+    const component = render();
+    component.profile.update((profile) => ({ ...profile, [field]: value }));
+
+    await submit();
+
+    expect(component.profileForm[field]().invalid()).toBe(true);
+    expect(userService.updateUserProfile).not.toHaveBeenCalled();
   });
 
   it('rejects unsupported avatar types', () => {
@@ -73,12 +99,12 @@ describe('EditProfileComponent', () => {
     expect(component.selectedFile()).toBeNull();
   });
 
-  it('saves profile changes with the existing avatar', () => {
+  it('saves profile changes with the existing avatar', async () => {
     userService.updateUserProfile.mockReturnValue(of(undefined));
     const component = render();
-    component.form.patchValue({ name: 'Kiku the Great' });
+    component.profile.update((profile) => ({ ...profile, name: 'Kiku the Great' }));
 
-    component.save();
+    await submit();
 
     const updates = { name: 'Kiku the Great', handle: user.handle, description: user.description, image: user.image };
     expect(mediaService.uploadUserAvatar).not.toHaveBeenCalled();
@@ -86,7 +112,8 @@ describe('EditProfileComponent', () => {
     expect(currentUserSignal()).toEqual({ ...user, ...updates });
     expect(notificationService.success).toHaveBeenCalledWith('editProfile.success.profileUpdated');
     expect(dialog.closeAll).toHaveBeenCalledOnce();
-    expect(component.isSaving()).toBe(false);
+    expect(component.profileForm().submitting()).toBe(false);
+    expect(loader.hide).toHaveBeenCalledOnce();
   });
 
   it('uploads a new avatar before saving', async () => {
@@ -95,8 +122,9 @@ describe('EditProfileComponent', () => {
     const component = render();
     const file = new File(['x'], 'avatar.png', { type: 'image/png' });
     await selectFile(component, file);
+    expect(component.avatarUrl()).toMatch(/^data:image\/png;base64,/);
 
-    component.save();
+    await submit();
 
     expect(mediaService.uploadUserAvatar).toHaveBeenCalledWith(file, user.id);
     expect(userService.updateUserProfile).toHaveBeenCalledWith(
@@ -110,23 +138,25 @@ describe('EditProfileComponent', () => {
     const component = render();
     await selectFile(component, new File(['x'], 'avatar.png', { type: 'image/png' }));
 
-    component.save();
+    await submit();
 
     expect(notificationService.error).toHaveBeenCalledWith('Upload failed');
     expect(userService.updateUserProfile).not.toHaveBeenCalled();
-    expect(component.isSaving()).toBe(false);
+    expect(component.profileForm().submitting()).toBe(false);
+    expect(loader.hide).toHaveBeenCalledOnce();
   });
 
-  it('reports profile update failures and keeps the dialog open', () => {
+  it('reports profile update failures and keeps the dialog open', async () => {
     userService.updateUserProfile.mockReturnValue(throwError(() => new Error('denied')));
     const component = render();
 
-    component.save();
+    await submit();
 
     expect(notificationService.error).toHaveBeenCalledWith('editProfile.error.updateProfile');
     expect(currentUserSignal()).toBe(user);
     expect(dialog.closeAll).not.toHaveBeenCalled();
-    expect(component.isSaving()).toBe(false);
+    expect(component.profileForm().submitting()).toBe(false);
+    expect(loader.hide).toHaveBeenCalledOnce();
   });
 
   it('closes all dialogs on cancel', () => {

@@ -1,11 +1,12 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,14 +23,11 @@ import {
   MediaService,
   User,
 } from '../../services';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { catchError, finalize, lastValueFrom, Observable, of, switchMap, tap } from 'rxjs';
+import { PROFILE_LIMITS } from '../../shared';
 
-interface ProfileUpdates {
-  name: string;
-  handle: string;
-  description?: string;
-  image?: string;
-}
+const DEFAULT_AVATAR =
+  'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png';
 
 @Component({
   selector: 'app-edit-profile',
@@ -40,49 +38,48 @@ interface ProfileUpdates {
     MatFormFieldModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    FormsModule,
-    ReactiveFormsModule,
+    FormField,
+    FormRoot,
     CustomDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './edit-profile.component.html',
 })
-export class EditProfileComponent implements OnInit {
-  form: FormGroup;
-  selectedFile = signal<File | null>(null);
-  previewUrl = signal<string | null>(null);
-  isSaving = signal(false);
-
+export class EditProfileComponent {
   private readonly dialog = inject(MatDialog);
   private readonly loader = inject(LoaderService);
   private readonly notificationService = inject(NotificationService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
   private readonly mediaService = inject(MediaService);
   private readonly translate = inject(TranslateService);
 
-  constructor() {
-    this.form = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      handle: ['', [Validators.required]],
-      description: ['', [Validators.maxLength(400)]],
-      avatar: [''],
-    });
-  }
+  private readonly currentUser = this.authService.currentUserSignal();
 
-  ngOnInit(): void {
-    const currentUser = this.authService.currentUserSignal();
+  readonly selectedFile = signal<File | null>(null);
+  readonly previewUrl = signal<string | null>(null);
+  readonly avatarUrl = computed(
+    () => this.previewUrl() || this.currentUser?.image || DEFAULT_AVATAR,
+  );
 
-    if (currentUser) {
-      this.form.patchValue({
-        name: currentUser.name || '',
-        handle: currentUser.handle || '',
-        description: currentUser.description || '',
-        avatar: currentUser.image || '',
-      });
-    }
-  }
+  readonly profile = signal({
+    name: this.currentUser?.name || '',
+    handle: this.currentUser?.handle || '',
+    description: this.currentUser?.description || '',
+  });
+
+  readonly profileForm = form(
+    this.profile,
+    (path) => {
+      required(path.name);
+      minLength(path.name, 2);
+      maxLength(path.name, PROFILE_LIMITS.name);
+      required(path.handle);
+      maxLength(path.handle, PROFILE_LIMITS.handle);
+      maxLength(path.description, PROFILE_LIMITS.description);
+    },
+    { submission: { action: () => this.save() } },
+  );
 
   cancel(): void {
     this.selectedFile.set(null);
@@ -115,86 +112,66 @@ export class EditProfileComponent implements OnInit {
 
       const reader = new FileReader();
       reader.onload = (fileReadEvent) => {
-        const previewUrl = fileReadEvent.target?.result as string;
-        this.previewUrl.set(previewUrl);
-        this.form.patchValue({ avatar: previewUrl });
+        this.previewUrl.set(fileReadEvent.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
   }
 
-  save(): void {
-    if (this.form.valid) {
-      this.isSaving.set(true);
-      this.loader.show();
+  private async save(): Promise<void> {
+    const currentUser = this.currentUser;
 
-      const currentUser = this.authService.currentUserSignal();
-
-      if (!currentUser) {
-        this.loader.hide();
-        this.notificationService.error(
-          this.translate.instant('form.error.userNotFound')
-        );
-        return;
-      }
-
-      const selectedFile = this.selectedFile();
-      if (selectedFile) {
-        this.mediaService
-          .uploadUserAvatar(selectedFile, currentUser.id)
-          .pipe(
-            tap((imageUrl) => {
-              this.updateProfile(currentUser, imageUrl);
-            }),
-            catchError((error) => {
-              const errorMessage =
-                error?.message ||
-                this.translate.instant('form.error.uploadFailed');
-              this.notificationService.error(errorMessage);
-              this.isSaving.set(false);
-              this.loader.hide();
-              return of(null);
-            })
-          )
-          .subscribe();
-      } else {
-        const existingImageUrl = this.form.value.avatar ?? '';
-        this.updateProfile(currentUser, existingImageUrl);
-      }
+    if (!currentUser) {
+      this.notificationService.error(
+        this.translate.instant('form.error.userNotFound')
+      );
+      return;
     }
+
+    this.loader.show();
+    await lastValueFrom(
+      this.resolveImageUrl(currentUser).pipe(
+        switchMap((image) => {
+          if (image === null) {
+            return of(undefined);
+          }
+          const updates = { ...this.profile(), image };
+          return this.userService.updateUserProfile(currentUser.id, updates).pipe(
+            tap(() => {
+              this.authService.currentUserSignal.set({ ...currentUser, ...updates });
+              this.notificationService.success(
+                this.translate.instant('editProfile.success.profileUpdated')
+              );
+              this.dialog.closeAll();
+            }),
+            catchError(() => {
+              this.notificationService.error(
+                this.translate.instant('editProfile.error.updateProfile')
+              );
+              return of(undefined);
+            })
+          );
+        }),
+        finalize(() => this.loader.hide())
+      ),
+      { defaultValue: undefined }
+    );
   }
 
-  private updateProfile(currentUser: User, imageUrl: string): void {
-    const profileUpdates: ProfileUpdates = {
-      name: this.form.value.name,
-      handle: this.form.value.handle,
-      description: this.form.value.description ?? '',
-      image: imageUrl,
-    };
+  private resolveImageUrl(currentUser: User): Observable<string | null> {
+    const selectedFile = this.selectedFile();
+    if (!selectedFile) {
+      return of(currentUser.image || '');
+    }
 
-    this.userService
-      .updateUserProfile(currentUser.id, profileUpdates)
-      .pipe(
-        tap(() => {
-          const updatedUser = { ...currentUser, ...profileUpdates };
-          this.authService.currentUserSignal.set(updatedUser);
-
-          this.notificationService.success(
-            this.translate.instant('editProfile.success.profileUpdated')
-          );
-          this.dialog.closeAll();
-        }),
-        catchError(() => {
-          this.notificationService.error(
-            this.translate.instant('editProfile.error.updateProfile')
-          );
-          return of(null);
-        }),
-        finalize(() => {
-          this.isSaving.set(false);
-          this.loader.hide();
-        })
-      )
-      .subscribe();
+    return this.mediaService.uploadUserAvatar(selectedFile, currentUser.id).pipe(
+      catchError((error: unknown) => {
+        this.notificationService.error(
+          (error instanceof Error && error.message) ||
+            this.translate.instant('form.error.uploadFailed')
+        );
+        return of(null);
+      })
+    );
   }
 }

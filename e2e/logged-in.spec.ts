@@ -70,10 +70,19 @@ test.describe('Logged-in user', () => {
     await expect(dialog).not.toBeVisible();
   });
 
-  test('previews a new avatar in edit profile without saving', async ({ page }) => {
+  test('validates edit profile and previews a new avatar without saving', async ({ page }) => {
     await openMyPage(page);
     await page.locator('#main').getByRole('button', { name: 'Edit Profile' }).click();
     const dialog = page.getByRole('dialog');
+    const name = dialog.getByLabel('Name', { exact: true });
+    await expect(name).not.toHaveValue('');
+    await expect(name).toHaveAttribute('maxlength', '100');
+
+    await name.fill('K');
+    await name.blur();
+    await expect(dialog.getByText('Name must be at least 2 characters long.')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+
     const avatar = dialog.getByRole('img', { name: 'Profile picture preview' });
     await expect(avatar).not.toHaveAttribute('src', /^data:/);
 

@@ -1,6 +1,6 @@
 <app-custom-dialog [heading]="'editProfile.title' | translate">
   <div class="flex flex-col gap-4">
-    <form [formGroup]="form">
+    <form [formRoot]="profileForm">
       <div class="flex flex-col w-full gap-1">
         <div class="flex flex-col sm:flex-row gap-4 pb-8 items-center sm:items-start">
           <!-- Avatar -->
@@ -9,11 +9,7 @@
               class="w-full h-full rounded-full overflow-hidden border-2 border-gray-200"
             >
               <img
-                [src]="
-                  previewUrl() ||
-                  form.get('avatar')?.value ||
-                  'https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753057717/catspace/no-avatar_mm3idt.png'
-                "
+                [src]="avatarUrl()"
                 [alt]="'a11y.avatarPreview' | translate"
                 class="w-full h-full object-cover"
               />
@@ -45,16 +41,17 @@
               </mat-label>
               <input
                 matInput
-                formControlName="name"
+                [formField]="profileForm.name"
                 type="text"
+                autocomplete="name"
                 [placeholder]="'editProfile.form.placeholder.name' | translate"
               />
-              @if(form.get('name')?.hasError('required') &&
-              form.get('name')?.touched) {
-              <mat-error>{{ "form.error.required" | translate }}</mat-error>
-              } @if(form.get('name')?.hasError('minlength') &&
-              form.get('name')?.touched) {
-              <mat-error>{{ "form.error.nameLength" | translate }}</mat-error>
+              @if (profileForm.name().getError("required")) {
+                <mat-error>{{ "form.error.required" | translate }}</mat-error>
+              } @else if (profileForm.name().getError("minLength")) {
+                <mat-error>{{ "form.error.nameLength" | translate }}</mat-error>
+              } @else if (profileForm.name().getError("maxLength")) {
+                <mat-error>{{ "form.error.nameMaxLength" | translate }}</mat-error>
               }
             </mat-form-field>
             <!-- Handle -->
@@ -64,17 +61,19 @@
               </mat-label>
               <input
                 matInput
-                formControlName="handle"
+                [formField]="profileForm.handle"
                 type="text"
+                autocomplete="username"
                 [placeholder]="
                   'editProfile.form.placeholder.handle' | translate
                 "
                 class="text-left"
               />
               <span matTextPrefix class="text-gray-400">&#64;&nbsp;</span>
-              @if(form.get('handle')?.hasError('required') &&
-              form.get('handle')?.touched) {
-              <mat-error>{{ "form.error.required" | translate }}</mat-error>
+              @if (profileForm.handle().getError("required")) {
+                <mat-error>{{ "form.error.required" | translate }}</mat-error>
+              } @else if (profileForm.handle().getError("maxLength")) {
+                <mat-error>{{ "form.error.handleMaxLength" | translate }}</mat-error>
               }
             </mat-form-field>
           </div>
@@ -86,19 +85,14 @@
           </mat-label>
           <textarea
             matInput
-            formControlName="description"
-            type="text"
+            [formField]="profileForm.description"
             rows="4"
             [placeholder]="
               'editProfile.form.placeholder.description' | translate
             "
-          >
-          </textarea>
-          @if(form.get('description')?.hasError('maxlength') &&
-          form.get('description')?.touched) {
-          <mat-error>{{
-            "form.error.descriptionLength" | translate
-          }}</mat-error>
+          ></textarea>
+          @if (profileForm.description().getError("maxLength")) {
+            <mat-error>{{ "form.error.descriptionLength" | translate }}</mat-error>
           }
         </mat-form-field>
         <div class="flex gap-2 mt-4">
@@ -112,12 +106,11 @@
           </button>
           <button
             mat-flat-button
-            type="button"
-            (click)="save()"
-            [disabled]="!form.valid || isSaving()"
+            type="submit"
+            [disabled]="profileForm().invalid() || profileForm().submitting()"
             class="flex-1"
           >
-            @if (isSaving()) {
+            @if (profileForm().submitting()) {
               <mat-spinner diameter="18" />
             } @else {
               {{ "button.save" | translate }}
