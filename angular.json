@@ -93,6 +93,7 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest",
+            "isolate": true,
             "buildTarget": "catspace-2.0:build:development"
           }
         },

@@ -11,7 +11,7 @@ Catspace is a social media platform for cats — think Myspace but for felines. 
 ```bash
 npm start            # Dev server at http://localhost:4200
 ng build             # Production build → dist/catspace-2.0
-ng test              # Unit tests (Vitest + jsdom)
+ng test              # Unit tests (Vitest + jsdom, isolated per file so vi.mock of Firebase holds)
 npm run e2e          # End-to-end tests (Playwright, ./e2e)
 npm run test:rules   # Firestore rules tests (emulator, ./tests/rules; needs Java 21+)
 npm run storybook    # Component explorer at http://localhost:6006
