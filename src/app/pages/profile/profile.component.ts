@@ -45,7 +45,7 @@ import { PostDetailComponent } from '../../components/post-detail/post-detail.co
     PostCardComponent,
     SkeletonComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile.component.html',
 })
 export class ProfileComponent implements OnInit {

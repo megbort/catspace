@@ -55,3 +55,7 @@ Thumbs.db
 
 # Storybook build output
 /storybook-static
+
+# Firebase CLI
+firebase-debug.log*
+firestore-debug.log*

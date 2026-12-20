@@ -1,9 +1,10 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
+import type { User as FirebaseUser } from 'firebase/auth';
 import { TranslateService } from '@ngx-translate/core';
 
 export interface CloudinaryResponse {
@@ -22,9 +23,7 @@ export interface FileValidationOptions {
   maxDimensions?: { width: number; height: number };
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class MediaService {
   private readonly cloudinaryUrl = `https://api.cloudinary.com/v1_1/${environment.cloudinary.cloudName}/image/upload`;
   private readonly uploadCount = new Map<string, number>();
@@ -126,7 +125,7 @@ export class MediaService {
     return true;
   }
 
-  private validateUserAuthentication(user: any): Observable<void> {
+  private validateUserAuthentication(user: FirebaseUser | null): Observable<void> {
     return new Observable((observer) => {
       if (!user) {
         observer.error(

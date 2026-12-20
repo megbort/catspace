@@ -1,6 +1,6 @@
-<app-custom-dialog [title]="'auth.signUp.title' | translate">
-  <form [formGroup]="form">
-    @if(step === 1) {
+<app-custom-dialog [heading]="'auth.signUp.title' | translate">
+  <form [formRoot]="signupForm">
+    @if (step() === 1) {
     <div class="flex flex-col w-full gap-1">
       <p class="subtitle-2 text-center pb-4">
         {{ "auth.signUp.step1" | translate }}
@@ -11,13 +11,15 @@
         </mat-label>
         <input
           matInput
-          formControlName="name"
+          [formField]="signupForm.name"
           type="text"
+          autocomplete="name"
           [placeholder]="'auth.signUp.form.placeholder.name' | translate"
         />
-        @if(form.get('name')?.hasError('required') && form.get('name')?.touched)
-        {
-        <mat-error>{{ "form.error.required" | translate }}</mat-error>
+        @if (signupForm.name().getError("required")) {
+          <mat-error>{{ "form.error.required" | translate }}</mat-error>
+        } @else if (signupForm.name().getError("maxLength")) {
+          <mat-error>{{ "form.error.nameMaxLength" | translate }}</mat-error>
         }
       </mat-form-field>
 
@@ -26,17 +28,18 @@
           {{ "auth.signUp.form.handle" | translate }}
         </mat-label>
         <input
-          #handleInput
           matInput
-          formControlName="handle"
+          [formField]="signupForm.handle"
           type="text"
+          autocomplete="username"
           [placeholder]="'auth.signUp.form.placeholder.handle' | translate"
           class="text-left"
         />
         <span matTextPrefix class="text-gray-400">&#64;&nbsp;</span>
-        @if(form.get('handle')?.hasError('required') &&
-        form.get('handle')?.touched) {
-        <mat-error>{{ "form.error.required" | translate }}</mat-error>
+        @if (signupForm.handle().getError("required")) {
+          <mat-error>{{ "form.error.required" | translate }}</mat-error>
+        } @else if (signupForm.handle().getError("maxLength")) {
+          <mat-error>{{ "form.error.handleMaxLength" | translate }}</mat-error>
         }
       </mat-form-field>
       <mat-form-field appearance="outline">
@@ -45,13 +48,14 @@
         </mat-label>
         <textarea
           matInput
-          formControlName="description"
-          type="text"
+          [formField]="signupForm.description"
           [placeholder]="'auth.signUp.form.placeholder.description' | translate"
-        >
-        </textarea>
+        ></textarea>
+        @if (signupForm.description().getError("maxLength")) {
+          <mat-error>{{ "form.error.descriptionLength" | translate }}</mat-error>
+        }
       </mat-form-field>
-      <button mat-stroked-button type="button" (click)="step = 2" class="my-2">
+      <button mat-stroked-button type="button" (click)="step.set(2)" class="my-2">
         {{ "button.next" | translate }}
       </button>
     </div>
@@ -64,42 +68,44 @@
         <mat-label>{{ "common.email" | translate }}</mat-label>
         <input
           matInput
-          formControlName="email"
+          [formField]="signupForm.email"
           type="email"
+          autocomplete="email"
           [placeholder]="'auth.signUp.form.placeholder.email' | translate"
         />
-        @if(form.get('email')?.hasError('required') &&
-        form.get('email')?.touched) {
-        <mat-error>{{ "form.error.required" | translate }}</mat-error>
-        } @if(form.get('email')?.hasError('email') &&
-        form.get('email')?.touched) {
-        <mat-error>{{ "form.error.emailInvalid" | translate }}</mat-error>
+        @if (signupForm.email().getError("required")) {
+          <mat-error>{{ "form.error.required" | translate }}</mat-error>
+        } @else if (signupForm.email().getError("email")) {
+          <mat-error>{{ "form.error.emailInvalid" | translate }}</mat-error>
         }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ "common.password" | translate }}</mat-label>
         <input
           matInput
-          formControlName="password"
+          [formField]="signupForm.password"
           type="password"
+          autocomplete="new-password"
           [placeholder]="'auth.signUp.form.placeholder.password' | translate"
         />
-        @if(form.get('password')?.hasError('required') &&
-        form.get('password')?.touched) {
-        <mat-error>{{
-          "form.error.required"
-            | translate : { field: ("common.password" | translate) }
-        }}</mat-error>
-        } @if(form.get('password')?.hasError('minlength') &&
-        form.get('password')?.touched) {
-        <mat-error>{{ "form.error.passwordLength" | translate }}</mat-error>
+        @if (signupForm.password().getError("required")) {
+          <mat-error>{{
+            "form.error.required"
+              | translate: { field: ("common.password" | translate) }
+          }}</mat-error>
+        } @else if (signupForm.password().getError("minLength")) {
+          <mat-error>{{ "form.error.passwordLength" | translate }}</mat-error>
         }
       </mat-form-field>
-      <button mat-stroked-button type="button" (click)="step = 1" class="my-2">
+      <button mat-stroked-button type="button" (click)="step.set(1)" class="my-2">
         {{ "button.back" | translate }}
       </button>
-      <button mat-flat-button type="button" (click)="signUp()" [disabled]="!form.valid || isSigningUp()">
-        @if (isSigningUp()) {
+      <button
+        mat-flat-button
+        type="submit"
+        [disabled]="signupForm().invalid() || signupForm().submitting()"
+      >
+        @if (signupForm().submitting()) {
           <mat-spinner diameter="18" />
         } @else {
           {{ "button.signUp" | translate }}
@@ -113,6 +119,7 @@
       {{ "auth.haveAccount" | translate }}
     </p>
     <button
+      type="button"
       class="px-2 text-body-2 text-catspace-orange hover:underline"
       (click)="login()"
     >

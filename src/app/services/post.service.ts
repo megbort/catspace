@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, signal, Service } from '@angular/core';
 import { Post } from './models';
 import { from, Observable, forkJoin, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -10,9 +10,7 @@ import {
 } from 'firebase/firestore';
 import { FIRESTORE } from '../shared/config';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class PostService {
   firestore = inject(FIRESTORE);
 
@@ -100,7 +98,7 @@ export class PostService {
     const postObservables = followedUserIds.map((userId) =>
       this.getPostsByProfileId(userId).pipe(
         map((posts) => posts || []),
-        catchError((error: any) => {
+        catchError((error: unknown) => {
           console.warn(`Failed to load posts for user ${userId}:`, error);
           return of([]);
         }),
@@ -111,11 +109,11 @@ export class PostService {
       map((postsArrays) => {
         const allPosts = postsArrays
           .flat()
-          .filter((post): post is Post => post?.id != null);
+          .filter((post): post is Post => post?.id !== undefined && post.id !== null);
 
         return this.sortPostsByNewestFirst(allPosts);
       }),
-      catchError((error: any) => {
+      catchError((error: unknown) => {
         console.error('Error in getPostsFromFollowedUsers forkJoin:', error);
         return of([]);
       }),

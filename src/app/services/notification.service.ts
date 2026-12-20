@@ -1,13 +1,11 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import {
   NotificationComponent,
   NotificationData,
 } from '../components/ui/notification.component';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class NotificationService {
   snackBar = inject(MatSnackBar);
 

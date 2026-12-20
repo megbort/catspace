@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, computed, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { LoaderService, User, UserService } from '../../services';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileCardComponent } from '../../components/profile-card/profile-card.component';
@@ -7,11 +7,13 @@ import { catchError, map, of } from 'rxjs';
 import { GlobalStore } from '../../shared/state/global.store';
 import { SkeletonComponent } from '../../components/ui/skeleton.component';
 
+const PAGE_SIZE = 8;
+
 @Component({
   selector: 'app-featured',
   imports: [TranslatePipe, ProfileCardComponent, SkeletonComponent],
   templateUrl: './featured.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       @apply grow;
@@ -19,9 +21,12 @@ import { SkeletonComponent } from '../../components/ui/skeleton.component';
   `,
 })
 export class FeaturedComponent implements OnInit {
-  profiles: User[] = [];
-  loadedProfiles = 8;
-  skeletonCards = Array.from({ length: 8 });
+  private readonly profiles = signal<User[]>([]);
+  private readonly loadedProfiles = signal(PAGE_SIZE);
+
+  visibleProfiles = computed(() => this.profiles().slice(0, this.loadedProfiles()));
+  hasMoreProfiles = computed(() => this.loadedProfiles() < this.profiles().length);
+  skeletonCards = Array.from({ length: PAGE_SIZE });
   loading = computed(() => this.globalStore.isLoading());
 
   private readonly globalStore = inject(GlobalStore);
@@ -45,7 +50,7 @@ export class FeaturedComponent implements OnInit {
         }),
       )
       .subscribe((data: User[]) => {
-        this.profiles = data;
+        this.profiles.set(data);
         this.loader.hide();
       });
   }
@@ -55,6 +60,6 @@ export class FeaturedComponent implements OnInit {
   }
 
   showMore(): void {
-    this.loadedProfiles += 8;
+    this.loadedProfiles.update((count) => count + PAGE_SIZE);
   }
 }

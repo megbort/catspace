@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { from, Observable, forkJoin, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import {
@@ -17,9 +17,7 @@ export interface FavoritePost {
   favoritedAt: string;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class FavoriteService {
   private readonly firestore = inject(FIRESTORE);
 

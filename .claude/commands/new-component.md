@@ -4,12 +4,12 @@ Arguments: $ARGUMENTS (component name, e.g. "cat-badge" or "src/app/ui/cat-badge
 
 ## Steps
 
-1. Use the `angular-cli` MCP to generate the component. It should be:
+1. Generate with the CLI schematic: `npx ng generate component components/<name> --type=component --change-detection=OnPush` (the Angular MCP server has no generate tool). It should be:
    - Standalone (no NgModules)
    - SCSS styles
    - Placed under `src/app/` in a logical location based on the name (UI primitives → `src/app/components/ui/`, feature components → `src/app/components/`)
 
-2. If no MCP tool is available, create the files manually following this pattern:
+2. If the schematic can't run, create the files manually following this pattern:
    - `component-name.component.ts` — standalone, ChangeDetectionStrategy.OnPush, inject TranslateService if any text is rendered
    - `component-name.component.html` — use Tailwind utility classes, no inline styles
    - `component-name.component.scss` — empty unless truly needed

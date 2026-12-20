@@ -4,7 +4,7 @@
     appPriorityImage
     class="hero-image-img"
     src="https://res.cloudinary.com/dm1yyjg7i/image/upload/v1730658242/catspace/cat-doodle_c9w2ic.png"
-    alt="A drawing of many cats"
+    [alt]="'a11y.heroImage' | translate"
   />
   <div class="hero-content rounded-lg p-12 max-w-2xl">
     <h1>{{ "home.heroTitle" | translate }}</h1>
@@ -12,7 +12,7 @@
       class="subtitle-2 py-4"
       [innerHTML]="'home.heroSubtitle' | translate"
     ></p>
-    <button mat-flat-button (click)="signUp()" [disabled]="isLoggedIn()">
+    <button type="button" mat-flat-button (click)="signUp()" [disabled]="isLoggedIn()">
       {{ "button.createAccount" | translate }}
     </button>
   </div>
@@ -26,7 +26,7 @@
         unpic
         class="max-w-[400px] rounded"
         src="https://res.cloudinary.com/dm1yyjg7i/image/upload/v1753054362/catspace/cat-doodle-2_gb462f.jpg"
-        alt="Two orange cats"
+        [alt]="'a11y.aboutImage' | translate"
         width="400"
         height="359"
       />
@@ -36,6 +36,7 @@
       <p class="text-body">{{ "home.description1" | translate }}</p>
       <p class="text-body">{{ "home.description2" | translate }}</p>
       <button
+        type="button"
         mat-flat-button
         (click)="signUp()"
         class="w-max"
@@ -58,7 +59,7 @@
       role="list"
       [attr.aria-label]="'a11y.featuredProfiles' | translate"
     >
-      @for (profile of featured; track profile.id) {
+      @for (profile of featured(); track profile.id) {
         <app-profile-card
           [profile]="profile"
           role="listitem"

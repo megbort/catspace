@@ -3,7 +3,7 @@ import {
   DOCUMENT,
   inject,
   provideAppInitializer,
-  provideZoneChangeDetection,
+  provideZonelessChangeDetection,
 } from '@angular/core';
 import {
   InMemoryScrollingOptions,
@@ -39,7 +39,7 @@ const inMemoryScrollingConfig = withInMemoryScrolling(scrollConfig);
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideZonelessChangeDetection(),
     provideRouter(routes, inMemoryScrollingConfig),
     provideHttpClient(),
     defaultTranslateProviders,

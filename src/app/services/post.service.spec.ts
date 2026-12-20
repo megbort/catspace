@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { firstValueFrom } from 'rxjs';
 import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
 import { FIRESTORE } from '../shared/config';
-import { PostService } from './posts.service';
+import { PostService } from './post.service';
 
 vi.mock('firebase/firestore', () => ({
   collection: vi.fn(() => ({ path: 'mock-collection' })),

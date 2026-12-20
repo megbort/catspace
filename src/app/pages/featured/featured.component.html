@@ -16,7 +16,7 @@
     <div
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-items-center sm:justify-items-start"
     >
-      @for (profile of profiles.slice(0, loadedProfiles); track profile.id) {
+      @for (profile of visibleProfiles(); track profile.id) {
         <app-profile-card
           [profile]="profile"
           (view)="viewProfile($event)"
@@ -24,9 +24,10 @@
       }
     </div>
   }
-  @if (loadedProfiles < profiles.length) {
+  @if (hasMoreProfiles()) {
     <div class="flex justify-center">
       <button
+        type="button"
         class="text-body-1 py-8 text-catspace-orange hover:cursor-pointer hover:underline"
         (click)="showMore()"
       >

@@ -4,10 +4,10 @@ Arguments: $ARGUMENTS (page name and optional route path, e.g. "notifications /n
 
 ## Steps
 
-1. Use the `angular-cli` MCP to generate the component under `src/app/pages/<name>/`.
+1. Generate with the CLI schematic: `npx ng generate component pages/<name> --type=component --change-detection=OnPush` (the Angular MCP server has no generate tool).
    - Standalone, SCSS, ChangeDetectionStrategy.OnPush
 
-2. If no MCP tool is available, create the files manually:
+2. If the schematic can't run, create the files manually:
    - `src/app/pages/<name>/<name>.component.ts`
    - `src/app/pages/<name>/<name>.component.html`
    - `src/app/pages/<name>/<name>.component.scss`

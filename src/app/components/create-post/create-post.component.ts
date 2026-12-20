@@ -5,15 +5,17 @@ import {
   inject,
   signal,
   viewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  DOCUMENT,
 } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -30,13 +32,15 @@ import {
   Post,
   PostService,
 } from '../../services';
-import { catchError, finalize, from, of, switchMap, tap } from 'rxjs';
+import { catchError, finalize, from, lastValueFrom, of, switchMap, tap } from 'rxjs';
 
 const ZOOM_STEP = 0.25;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 3;
 
 const TITLE_MIN_LENGTH = 2;
+// Keep in step with the posts rule in firestore.rules.
+const TITLE_MAX_LENGTH = 200;
 const DESCRIPTION_MAX_LENGTH = 400;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png'] as const;
@@ -53,22 +57,22 @@ const JPEG_QUALITY = 0.92;
     MatFormFieldModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    FormsModule,
-    ReactiveFormsModule,
+    FormField,
+    FormRoot,
     CustomDialogComponent,
   ],
   host: {
     '(window:mousemove)': 'onMouseMove($event)',
     '(window:mouseup)': 'onMouseUp()',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './create-post.component.html',
 })
 export class CreatePostComponent {
   private readonly dialog = inject(MatDialog);
+  private readonly document = inject(DOCUMENT);
   private readonly loader = inject(LoaderService);
   private readonly notificationService = inject(NotificationService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly mediaService = inject(MediaService);
   private readonly postService = inject(PostService);
@@ -79,9 +83,21 @@ export class CreatePostComponent {
   private readonly imageElementRef =
     viewChild<ElementRef<HTMLImageElement>>('imageElement');
 
-  form: FormGroup;
-  selectedFile: File | null = null;
-  previewUrl: string | null = null;
+  readonly selectedFile = signal<File | null>(null);
+  readonly previewUrl = signal<string | null>(null);
+
+  readonly postContent = signal({ title: '', description: '' });
+
+  readonly postForm = form(
+    this.postContent,
+    (path) => {
+      required(path.title);
+      minLength(path.title, TITLE_MIN_LENGTH);
+      maxLength(path.title, TITLE_MAX_LENGTH);
+      maxLength(path.description, DESCRIPTION_MAX_LENGTH);
+    },
+    { submission: { action: () => this.post() } },
+  );
 
   // Cover dimensions at zoom=1, set once on image load
   protected baseW = signal(0);
@@ -107,30 +123,19 @@ export class CreatePostComponent {
       `translate(calc(-50% + ${this.panX()}px), calc(-50% + ${this.panY()}px)) scale(${this.zoom()})`,
   );
 
-  protected isPosting = signal(false);
-
   private isDragging = false;
   private dragStartX = 0;
   private dragStartY = 0;
   private dragOriginX = 0;
   private dragOriginY = 0;
 
-  constructor() {
-    this.form = this.formBuilder.group({
-      title: ['', [Validators.required, Validators.minLength(TITLE_MIN_LENGTH)]],
-      description: ['', [Validators.maxLength(DESCRIPTION_MAX_LENGTH)]],
-      image: [''],
-    });
-  }
-
   close(): void {
     this.dialog.closeAll();
   }
 
   removeImage(): void {
-    this.selectedFile = null;
-    this.previewUrl = null;
-    this.form.patchValue({ image: '' });
+    this.selectedFile.set(null);
+    this.previewUrl.set(null);
     this.baseW.set(0);
     this.baseH.set(0);
   }
@@ -154,7 +159,7 @@ export class CreatePostComponent {
         return;
       }
 
-      this.selectedFile = file;
+      this.selectedFile.set(file);
       this.zoom.set(ZOOM_MIN);
       this.panX.set(0);
       this.panY.set(0);
@@ -163,8 +168,7 @@ export class CreatePostComponent {
 
       const reader = new FileReader();
       reader.onload = (fileReadEvent) => {
-        this.previewUrl = fileReadEvent.target?.result as string;
-        this.form.patchValue({ image: this.previewUrl });
+        this.previewUrl.set(fileReadEvent.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -264,7 +268,7 @@ export class CreatePostComponent {
     const srcW = cW / renderScale;
     const srcH = cH / renderScale;
 
-    const canvas = document.createElement('canvas');
+    const canvas = this.document.createElement('canvas');
     canvas.width = CANVAS_WIDTH;
     canvas.height = CANVAS_HEIGHT;
     const ctx = canvas.getContext('2d');
@@ -282,88 +286,74 @@ export class CreatePostComponent {
     });
   }
 
-  post(): void {
-    if (this.form.valid) {
-      this.isPosting.set(true);
-      this.loader.show();
-
-      const currentUser = this.authService.currentUserSignal();
-
-      if (!currentUser) {
-        this.isPosting.set(false);
-        this.loader.hide();
-        this.notificationService.error(
-          this.translate.instant('form.error.userNotFound'),
-        );
-        return;
-      }
-
-      if (this.selectedFile) {
-        const postId = this.postService.generatePostId(currentUser.id);
-        const getFile = (): Promise<File> =>
-          this.getCroppedBlob()
-            .then(
-              (blob) => new File([blob], 'post.jpg', { type: 'image/jpeg' }),
-            )
-            .catch(() => this.selectedFile!);
-
-        from(getFile())
-          .pipe(
-            switchMap((file) =>
-              this.mediaService.uploadPostImage(file, postId),
-            ),
-            tap((imageUrl: string) => {
-              this.createPost(currentUser.id, imageUrl, postId);
-            }),
-            catchError((error: any) => {
-              const errorMessage =
-                error?.message ||
-                this.translate.instant('form.error.uploadFailed');
-              this.notificationService.error(errorMessage);
-              this.loader.hide();
-              return of(null);
-            }),
-          )
-          .subscribe();
-      } else {
-        this.isPosting.set(false);
-        this.notificationService.error(
-          this.translate.instant('form.error.imageRequired'),
-        );
-        this.loader.hide();
-      }
+  private async post(): Promise<void> {
+    const currentUser = this.authService.currentUserSignal();
+    if (!currentUser) {
+      this.notificationService.error(
+        this.translate.instant('form.error.userNotFound'),
+      );
+      return;
     }
+
+    const selectedFile = this.selectedFile();
+    if (!selectedFile) {
+      this.notificationService.error(
+        this.translate.instant('form.error.imageRequired'),
+      );
+      return;
+    }
+
+    this.loader.show();
+    const postId = this.postService.generatePostId(currentUser.id);
+    const getFile = (): Promise<File> =>
+      this.getCroppedBlob()
+        .then((blob) => new File([blob], 'post.jpg', { type: 'image/jpeg' }))
+        .catch(() => selectedFile);
+
+    await lastValueFrom(
+      from(getFile()).pipe(
+        switchMap((file) => this.mediaService.uploadPostImage(file, postId)),
+        catchError((error: unknown) => {
+          this.notificationService.error(
+            (error instanceof Error && error.message) ||
+              this.translate.instant('form.error.uploadFailed'),
+          );
+          return of(null);
+        }),
+        switchMap((imageUrl) =>
+          imageUrl === null
+            ? of(undefined)
+            : this.createPost(currentUser.id, imageUrl, postId),
+        ),
+        finalize(() => this.loader.hide()),
+      ),
+      { defaultValue: undefined },
+    );
   }
 
-  private createPost(userId: string, imageUrl: string, postId?: string): void {
+  private createPost(userId: string, imageUrl: string, postId: string) {
+    const { title, description } = this.postContent();
     const postData: Omit<Post, 'id'> = {
-      title: this.form.value.title,
+      title,
       image: imageUrl,
-      description: this.form.value.description || '',
+      description,
       favorites: 0,
       comments: [],
     };
 
-    this.postService
-      .createPost(userId, postData, postId)
-      .pipe(
-        tap(() => {
-          this.notificationService.success(
-            this.translate.instant('createPost.success.postCreated'),
-          );
-          this.dialog.closeAll();
-        }),
-        catchError(() => {
-          this.notificationService.error(
-            this.translate.instant('createPost.error.postFailed'),
-          );
-          return of(null);
-        }),
-        finalize(() => {
-          this.isPosting.set(false);
-          this.loader.hide();
-        }),
-      )
-      .subscribe();
+    return this.postService.createPost(userId, postData, postId).pipe(
+      tap(() => {
+        this.notificationService.success(
+          this.translate.instant('createPost.success.postCreated'),
+        );
+        this.dialog.closeAll();
+      }),
+      catchError(() => {
+        this.notificationService.error(
+          this.translate.instant('createPost.error.postFailed'),
+        );
+        return of(undefined);
+      }),
+    );
   }
 }

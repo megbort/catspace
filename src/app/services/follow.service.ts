@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { from, Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
@@ -10,9 +10,7 @@ import {
 } from 'firebase/firestore';
 import { FIRESTORE } from '../shared/config';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class FollowService {
   private readonly firestore = inject(FIRESTORE);
 

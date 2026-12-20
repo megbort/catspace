@@ -1,12 +1,10 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { ComponentType } from '@angular/cdk/portal';
 import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from './notification.service';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class LazyDialogService {
   private readonly dialog = inject(MatDialog);
   private readonly notificationService = inject(NotificationService);

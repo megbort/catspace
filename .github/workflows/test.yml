@@ -27,6 +27,14 @@ jobs:
       - name: Run unit tests
         run: npm test -- --watch=false
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run Firestore rules tests
+        run: npm run test:rules
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 

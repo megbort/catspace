@@ -30,35 +30,6 @@
     <div>
       <p class="subtitle-2 line-clamp-2">{{ post().title }}</p>
     </div>
-    <div class="flex justify-between items-center">
-      <p class="text-body-2 line-clamp-1">
-        {{ favoriteCount() }} {{ "common.favorites" | translate }}
-      </p>
-      <div class="relative inline-block">
-        <button
-          type="button"
-          class="heart-button hover:cursor-pointer bg-transparent border-none p-0 text-catspace-orange hover:text-catspace-dark-orange"
-          [disabled]="loading()"
-          (click)="toggleFavorite($event)"
-          [attr.aria-label]="
-            (isFavorited() ? 'a11y.removeFavorite' : 'a11y.addFavorite')
-              | translate
-          "
-        >
-          @if (isFavorited()) {
-            <span class="material-icons icon-18" aria-hidden="true">favorite</span>
-          } @else {
-            <span class="material-icons icon-18" aria-hidden="true">favorite_border</span>
-          }
-        </button>
-        @if (showSparkles()) {
-          <div class="sparkles-container">
-            @for (sparkle of [1, 2, 3, 4, 5]; track sparkle) {
-              <span aria-hidden="true" class="sparkle sparkle-{{ sparkle }}">✨</span>
-            }
-          </div>
-        }
-      </div>
-    </div>
+    <app-favorite-toggle [post]="post()" />
   </div>
 </div>
